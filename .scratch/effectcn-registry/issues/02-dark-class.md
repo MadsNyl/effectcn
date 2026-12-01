@@ -4,8 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] No `data-mode` left in styles, app, docs or snippets
-- [ ] All 16 themes look the same as before in light and dark (theme cards included)
-- [ ] tsc, tests, build pass
+- [x] No `data-mode` left in styles, app, docs or snippets
+- [x] All 16 themes look the same as before in light and dark (theme cards included)
+- [x] tsc, tests, build pass

@@ -31,7 +31,7 @@ const ApplyTheme = Command.make(
   ({ theme, mode }) =>
     Effect.sync(() => {
       document.documentElement.dataset.theme = theme
-      document.documentElement.dataset.mode = mode
+      document.documentElement.classList.toggle("dark", mode === "dark")
       // The browser's own chrome takes the page's background.
       const background = getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
       if (background !== "") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background)
@@ -143,7 +143,7 @@ export const App = Html.component({
               )
             ),
             h.span.class("header-rule"),
-            // Both are drawn and the root's `data-mode` shows one, so the prerendered
+            // Both are drawn and the root's `dark` class shows one, so the prerendered
             // page has the right button before the app mounts.
             h.button.class("icon-button mode-button").attrs({
               type: "button",

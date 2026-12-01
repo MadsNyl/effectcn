@@ -3,8 +3,8 @@
 /* Optional: more themes. */
 @import "./themes.css";
 
-/* `dark:` follows the mode on the root element, not the OS. */
-@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+/* `dark:` follows the `dark` class on the root element, not the OS. */
+@custom-variant dark (&:is(.dark *));
 
 /* Map the theme tokens to Tailwind colours: `bg-background`, `text-muted-foreground`, `border-input`, `bg-brand` ... */
 @theme inline {

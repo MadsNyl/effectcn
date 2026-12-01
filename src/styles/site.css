@@ -11,7 +11,7 @@
   --tk-punctuation: #6e6e76;
 }
 
-[data-mode="dark"] {
+.dark {
   --tk-keyword: #f08db4;
   --tk-string: #7fd6a6;
   --tk-function: #b7a4ff;
@@ -1015,10 +1015,10 @@ a {
 /* The light/dark button: both are in the markup, the root's mode shows one. */
 
 .mode-button[data-for-mode="dark"],
-[data-mode="dark"] .mode-button[data-for-mode="light"] {
+.dark .mode-button[data-for-mode="light"] {
   display: none;
 }
 
-[data-mode="dark"] .mode-button[data-for-mode="dark"] {
+.dark .mode-button[data-for-mode="dark"] {
   display: inline-grid;
 }

@@ -1,6 +1,6 @@
 /*
- * Theme tokens. A theme is `data-theme` on the root element, and a mode is
- * `data-mode="light"` or `"dark"`. Beyond the usual names there are `--brand`
+ * Theme tokens. A theme is `data-theme` on the root element, and dark mode is
+ * the `dark` class on it. Beyond the usual names there are `--brand`
  * (what is selected or filled), `--brand-soft` (a lighter brand fill that
  * carries dark text) and `--brand-wash` (a tint).
  */
@@ -51,9 +51,9 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="effect"][data-mode="dark"],
-:root[data-mode="dark"]:not([data-theme]),
-[data-mode="dark"] [data-theme="effect"]:not([data-mode]) {
+[data-theme="effect"].dark,
+:root.dark:not([data-theme]),
+.dark [data-theme="effect"]:not(.dark, .light) {
   color-scheme: dark;
   --background: #0c0c0d;
   --foreground: #f4f4f5;
@@ -116,7 +116,7 @@
   --shadow-color: #1c1917;
 }
 
-[data-theme="cornflower"][data-mode="dark"] {
+[data-theme="cornflower"].dark {
   color-scheme: dark;
   --background: #0e0f14;
   --foreground: #ececf1;
@@ -175,7 +175,7 @@
   --shadow-color: #1b1f1c;
 }
 
-[data-theme="sage"][data-mode="dark"] {
+[data-theme="sage"].dark {
   color-scheme: dark;
   --background: #0d100e;
   --foreground: #e8ece9;
@@ -234,7 +234,7 @@
   --shadow-color: #1c1917;
 }
 
-[data-theme="ember"][data-mode="dark"] {
+[data-theme="ember"].dark {
   color-scheme: dark;
   --background: #100e0c;
   --foreground: #f1ece7;

@@ -172,16 +172,16 @@ export const DocsPage = Html.component({
           h.p.children(
             "Set ",
             h.code.children("data-theme"),
-            " and ",
-            h.code.children("data-mode"),
-            " on the root element. The switcher in the header does the same."
+            " on the root element, and add the ",
+            h.code.children("dark"),
+            " class to it for dark mode. The switcher in the header does the same."
           ),
           CodeBlock(h, { key: "theme-html", props: { code: themeHtmlCode, title: "index.html" } }),
           h.h2.children("Themes"),
           h.div.class("theme-grid").children(
             ...themes.flatMap((theme) =>
               (["light", "dark"] as const).map((mode) =>
-                h.div.class("theme-card").attrs({ "data-theme": theme.id, "data-mode": mode }).children(
+                h.div.class(mode === "dark" ? "theme-card dark" : "theme-card light").attr("data-theme", theme.id).children(
                   h.div.class("theme-card-head").children(
                     h.strong.children(theme.name),
                     h.span.class("muted").children(mode)

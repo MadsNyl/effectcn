@@ -8,14 +8,15 @@ import "./styles/index.css"
 
 await loadRegistry()
 
-const { theme = "effect", mode } = document.documentElement.dataset
+const { theme = "effect" } = document.documentElement.dataset
+const mode = document.documentElement.classList.contains("dark") ? "dark" as const : "light" as const
 
 const container = document.getElementById("app")!
 
 const Main = BrowserHost.mount(
   App,
   Router.currentRoute(AppRoute).pipe(
-    Effect.map((route) => ({ route, theme, mode: mode === "dark" ? "dark" as const : "light" as const }))
+    Effect.map((route) => ({ route, theme, mode }))
   ),
   container
 ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute })))

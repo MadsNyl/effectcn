@@ -32,7 +32,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="neutral"][data-mode="dark"] {
+[data-theme="neutral"].dark {
   color-scheme: dark;
   --background: hsl(0 0% 3.9%);
   --foreground: hsl(0 0% 98%);
@@ -90,7 +90,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="zinc"][data-mode="dark"] {
+[data-theme="zinc"].dark {
   color-scheme: dark;
   --background: hsl(240 10% 3.9%);
   --foreground: hsl(0 0% 98%);
@@ -148,7 +148,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="stone"][data-mode="dark"] {
+[data-theme="stone"].dark {
   color-scheme: dark;
   --background: hsl(20 14.3% 4.1%);
   --foreground: hsl(60 9.1% 97.8%);
@@ -206,7 +206,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="gray"][data-mode="dark"] {
+[data-theme="gray"].dark {
   color-scheme: dark;
   --background: hsl(224 71.4% 4.1%);
   --foreground: hsl(210 20% 98%);
@@ -264,7 +264,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="slate"][data-mode="dark"] {
+[data-theme="slate"].dark {
   color-scheme: dark;
   --background: hsl(222.2 84% 4.9%);
   --foreground: hsl(210 40% 98%);
@@ -322,7 +322,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="red"][data-mode="dark"] {
+[data-theme="red"].dark {
   color-scheme: dark;
   --background: hsl(0 0% 3.9%);
   --foreground: hsl(0 0% 98%);
@@ -380,7 +380,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="rose"][data-mode="dark"] {
+[data-theme="rose"].dark {
   color-scheme: dark;
   --background: hsl(20 14.3% 4.1%);
   --foreground: hsl(0 0% 95%);
@@ -438,7 +438,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="orange"][data-mode="dark"] {
+[data-theme="orange"].dark {
   color-scheme: dark;
   --background: hsl(20 14.3% 4.1%);
   --foreground: hsl(60 9.1% 97.8%);
@@ -496,7 +496,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="green"][data-mode="dark"] {
+[data-theme="green"].dark {
   color-scheme: dark;
   --background: hsl(20 14.3% 4.1%);
   --foreground: hsl(0 0% 95%);
@@ -554,7 +554,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="blue"][data-mode="dark"] {
+[data-theme="blue"].dark {
   color-scheme: dark;
   --background: hsl(222.2 84% 4.9%);
   --foreground: hsl(210 40% 98%);
@@ -612,7 +612,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="yellow"][data-mode="dark"] {
+[data-theme="yellow"].dark {
   color-scheme: dark;
   --background: hsl(20 14.3% 4.1%);
   --foreground: hsl(60 9.1% 97.8%);
@@ -670,7 +670,7 @@
   --shadow-color: #18181a;
 }
 
-[data-theme="violet"][data-mode="dark"] {
+[data-theme="violet"].dark {
   color-scheme: dark;
   --background: hsl(224 71.4% 4.1%);
   --foreground: hsl(210 20% 98%);
