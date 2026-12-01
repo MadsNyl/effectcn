@@ -6,7 +6,7 @@ import mainCode from "../../snippets/main.ts?code"
 import themeHtmlCode from "../../snippets/theme.html?code"
 import tsconfigCode from "../../snippets/tsconfig.json?code"
 import { CodeBlock } from "../components/CodeBlock.ts"
-import { registry } from "../lib/registry.ts"
+import { showcases } from "../lib/showcase.ts"
 import { themes } from "../lib/themes.ts"
 import { componentHref, componentsHref, docsHref } from "../routes.ts"
 import tailwindCode from "../styles/tailwind.css?code"
@@ -58,7 +58,7 @@ export const DocsPage = Html.component({
           ),
           h.h2.id("what-is-effectcn").children("What is effectcn?"),
           h.p.children(
-            `effectcn is a copy-the-code component library for Effect UI. It has ${registry.length} components, from Accordion to Virtual List, each written as one TypeScript file that styles a headless `,
+            `effectcn is a copy-the-code component library for Effect UI. It has ${showcases.length} components, from Accordion to Virtual List, each written as one TypeScript file that styles a headless `,
             h.code.children("@effect/ui-kit"),
             " component with Tailwind CSS classes."
           ),

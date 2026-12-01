@@ -4,7 +4,7 @@ import { Effect, Schema } from "effect"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "./components/Icon.ts"
 import { Logo } from "./components/Logo.ts"
-import { registry } from "./lib/registry.ts"
+import { showcases } from "./lib/showcase.ts"
 import { docs, headEntries } from "./lib/site.ts"
 import { themes } from "./lib/themes.ts"
 import { ComponentPage } from "./pages/ComponentPage.ts"
@@ -88,7 +88,7 @@ export const App = Html.component({
     const currentPath = AppRoute.printPath(route)
     const current = themes.find((theme) => theme.id === model.theme) ?? themes[0]
     const filter = model.filter.trim().toLowerCase()
-    const visible = registry.filter((entry) => entry.name.toLowerCase().includes(filter))
+    const visible = showcases.filter((entry) => entry.name.toLowerCase().includes(filter))
     const navLink = (href: string, label: string) =>
       h.a.class("side-link").attrs({
         href,
