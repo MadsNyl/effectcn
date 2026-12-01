@@ -8,7 +8,7 @@ import { htmlToMarkdown } from "./markdown.ts"
  * Prerenders the site after `vite build`, so every route is real HTML for
  * crawlers and language-model fetchers, which mostly run no JavaScript.
  *
- * It loads `src/prerender.ts` through Vite (the registry needs
+ * It loads `src/prerender.ts` through Vite (the Showcases need
  * `import.meta.glob` and the `?code` imports), renders every route with
  * Effect UI's server renderer, and writes into the build's output folder:
  *

@@ -4,8 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] No identifier, folder or doc sentence uses "registry" for a gallery page
-- [ ] `pnpm exec tsc`, `pnpm test`, `pnpm build` pass; built pages unchanged apart from paths in internal code
-- [ ] AGENTS.md describes the Showcase layout and the relaxed naming rule
+- [x] No identifier, folder or doc sentence uses "registry" for a gallery page
+- [x] `pnpm exec tsc`, `pnpm test`, `pnpm build` pass; built pages unchanged apart from paths in internal code
+- [x] AGENTS.md describes the Showcase layout and the relaxed naming rule

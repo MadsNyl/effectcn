@@ -6,11 +6,11 @@ import { buttonVariants } from "#ui/button"
 import { Icon } from "../components/Icon.ts"
 import { plainCode } from "../lib/code.ts"
 import { usageImport } from "../lib/markdown.ts"
-import { type ComponentEntry, findEntry, registry, sourceUrl } from "../lib/registry.ts"
+import { type Showcase, findShowcase, showcases, sourceUrl } from "../lib/showcase.ts"
 import { plain, relatedEntries } from "../lib/site.ts"
 import { componentHref, docsHref } from "../routes.ts"
 
-const kindLabel: Record<ComponentEntry["kind"], string> = {
+const kindLabel: Record<Showcase["kind"], string> = {
   component: "Headless component",
   "view-function": "View function",
   module: "Module"
@@ -49,16 +49,16 @@ export const ComponentPage = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const entry = findEntry(h.props.slug)
+    const entry = findShowcase(h.props.slug)
     if (entry === undefined) {
       return h.article.class("page").children(
         h.h1.children("Component not found"),
         h.p.class("lead").children(`There is no component called "${h.props.slug}".`)
       )
     }
-    const index = registry.indexOf(entry)
-    const previous = registry[index - 1]
-    const next = registry[index + 1]
+    const index = showcases.indexOf(entry)
+    const previous = showcases[index - 1]
+    const next = showcases[index + 1]
     const [hero, ...examples] = entry.examples
     const usage = plainCode(usageImport(entry), "ts")
     const related = relatedEntries(entry)

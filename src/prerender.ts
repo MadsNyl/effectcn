@@ -3,7 +3,7 @@ import { HtmlServer } from "@effect/ui/html"
 import { Effect, References } from "effect"
 import { App } from "./App.ts"
 import { componentMarkdown, llmsFullTxt, llmsTxt } from "./lib/markdown.ts"
-import { loadRegistry, registry } from "./lib/registry.ts"
+import { loadShowcases, showcases } from "./lib/showcase.ts"
 import { docs, pageMeta, type PageMeta, site } from "./lib/site.ts"
 import { themes } from "./lib/themes.ts"
 import { AppRoute, componentHref, componentsHref, docsHref, homeHref } from "./routes.ts"
@@ -60,18 +60,18 @@ export const prerender = async (): Promise<{
   readonly llmsTxt: string
   readonly llmsFullTxt: (docPages: ReadonlyArray<{ readonly markdown: string }>) => string
 }> => {
-  await loadRegistry()
+  await loadShowcases()
   const pages: Array<PrerenderedPage> = []
-  pages.push(await render(homeHref, { sources: [...shell, "src/pages/Home.ts", "src/registry"] }))
-  pages.push(await render(componentsHref, { sources: ["src/pages/Home.ts", "src/registry"] }))
+  pages.push(await render(homeHref, { sources: [...shell, "src/pages/Home.ts", "src/showcase"] }))
+  pages.push(await render(componentsHref, { sources: ["src/pages/Home.ts", "src/showcase"] }))
   for (const doc of docs) {
     pages.push(await render(docsHref(doc.slug), { sources: ["src/pages/DocsPage.ts", "snippets", "src/styles", "src/lib/cn.ts"] }))
   }
-  for (const entry of registry) {
+  for (const entry of showcases) {
     pages.push(
       await render(componentHref(entry.slug), {
         markdown: componentMarkdown(entry),
-        sources: [`src/ui/${entry.slug}.ts`, `src/registry/${entry.slug}`, "src/pages/ComponentPage.ts"]
+        sources: [`src/ui/${entry.slug}.ts`, `src/showcase/${entry.slug}`, "src/pages/ComponentPage.ts"]
       })
     )
   }

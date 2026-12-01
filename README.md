@@ -14,7 +14,7 @@ pnpm build
 ```
 
 - `src/ui/<slug>.ts`: the components. This is the product.
-- `src/registry/<slug>/`: each component's page and examples.
+- `src/showcase/<slug>/`: each component's page and examples.
 - `src/styles/`: theme tokens (16 themes, light and dark) and the Tailwind mapping.
 - `infra/`: deployment to Railway with a Domeneshop domain. See `infra/README.md`.
 - `AGENTS.md`: how to add a component.
@@ -29,7 +29,7 @@ which writes into `dist`:
   These come from `src/lib/site.ts` through the root component's `head`, so a
   client navigation sets the same tags;
 - a Markdown twin of every component and docs page (`/components/select.md`),
-  `llms.txt` and `llms-full.txt`, written from the registry by `src/lib/markdown.ts`;
+  `llms.txt` and `llms-full.txt`, written from the Showcases by `src/lib/markdown.ts`;
 - `sitemap.xml` and `robots.txt`.
 
 The canonical host is `site.origin` in `src/lib/site.ts`. `public/og.png` and the
