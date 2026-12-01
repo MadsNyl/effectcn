@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import postcss, { type ChildNode, type Container } from "postcss"
 
@@ -119,17 +119,66 @@ export const baseItem = async (root: string): Promise<RegistryItem> => {
   }
 }
 
-/** The item for `src/ui/<slug>.ts`. */
-export const componentItem = async (root: string, slug: string): Promise<RegistryItem> => ({
-  $schema: schema,
-  name: slug,
-  type: "registry:ui",
-  registryDependencies: ["@effectcn/base"],
-  files: [{ path: `ui/${slug}.ts`, type: "registry:ui", content: await source(root, `ui/${slug}.ts`) }]
-})
+/** Packages the Installation guide pins, which no item may install: the CLI would re-pin them at its own version. */
+const pinned = new Set(["effect", "@effect/ui", "@effect/ui-kit"])
 
-/** Every item the build publishes. */
-export const registryItems = async (root: string): Promise<ReadonlyArray<RegistryItem>> => [
-  await baseItem(root),
-  await componentItem(root, "button")
-]
+/** The package a bare import specifier names: `@scope/name/sub` is `@scope/name`, `name/sub` is `name`. */
+const packageName = (specifier: string): string =>
+  specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/")
+
+/**
+ * What a Component file needs besides itself: the Registry items its `#ui/*`
+ * imports name, and the packages its bare imports name, less the pinned ones.
+ */
+const imports = (content: string) => {
+  const specifiers = [...content.matchAll(/(?:\bfrom|^\s*import)\s*"([^"]+)"/gm)].map((match) => match[1]!)
+  const registryDependencies = new Set<string>()
+  const dependencies = new Set<string>()
+  for (const specifier of specifiers) {
+    const ui = /^#ui\/([\w-]+)$/.exec(specifier)?.[1]
+    if (ui !== undefined) registryDependencies.add(`@effectcn/${ui}`)
+    else if (!/^[#./]|^node:/.test(specifier) && !pinned.has(packageName(specifier))) dependencies.add(packageName(specifier))
+  }
+  return { registryDependencies: [...registryDependencies].sort(), dependencies: [...dependencies].sort() }
+}
+
+/** The item for `src/ui/<slug>.ts`, with its dependencies read from its imports. */
+export const componentItem = async (root: string, slug: string): Promise<RegistryItem> => {
+  const content = await source(root, `ui/${slug}.ts`)
+  const { registryDependencies, dependencies } = imports(content)
+  return {
+    $schema: schema,
+    name: slug,
+    type: "registry:ui",
+    ...(dependencies.length > 0 ? { dependencies } : {}),
+    registryDependencies: ["@effectcn/base", ...registryDependencies],
+    files: [{ path: `ui/${slug}.ts`, type: "registry:ui", content }]
+  }
+}
+
+/** Every item the build publishes: base, then one per Component file. */
+export const registryItems = async (root: string): Promise<ReadonlyArray<RegistryItem>> => {
+  const slugs = (await readdir(join(root, "src", "ui"))).filter((file) => file.endsWith(".ts")).map((file) => file.slice(0, -3)).sort()
+  return [await baseItem(root), ...await Promise.all(slugs.map((slug) => componentItem(root, slug)))]
+}
+
+/** The origin the site and its Registry are served from. */
+const homepage = "https://www.effectcn.com"
+
+export interface RegistryIndex {
+  readonly $schema: "https://ui.shadcn.com/schema/registry.json"
+  readonly name: "effectcn"
+  readonly homepage: string
+  readonly items: ReadonlyArray<Omit<RegistryItem, "$schema" | "files"> & { readonly files: ReadonlyArray<Omit<RegistryFile, "content">> }>
+}
+
+/**
+ * `/r/registry.json`: every item, as a flat registry. Its files carry no
+ * `content`; the CLI fetches each item from `/r/<name>.json` beside it.
+ */
+export const registryIndex = (items: ReadonlyArray<RegistryItem>): RegistryIndex => ({
+  $schema: "https://ui.shadcn.com/schema/registry.json",
+  name: "effectcn",
+  homepage,
+  items: items.map(({ $schema: _, files, ...item }) => ({ ...item, files: files.map(({ content: _, ...file }) => file) }))
+})

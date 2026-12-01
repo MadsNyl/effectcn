@@ -4,8 +4,8 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] /r/<slug>.json for every src/ui file, plus /r/registry.json
-- [ ] Generated dependencies match the imports (test)
-- [ ] `pnpm test:registry` installs all items and tsc passes
+- [x] /r/<slug>.json for every src/ui file, plus /r/registry.json
+- [x] Generated dependencies match the imports (test)
+- [x] `pnpm test:registry` installs all items and tsc passes

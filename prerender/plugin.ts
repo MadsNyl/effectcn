@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { createServer, type Plugin, type ResolvedConfig } from "vite"
 import { htmlToMarkdown } from "./markdown.ts"
-import { registryItems } from "./registry.ts"
+import { registryIndex, registryItems } from "./registry.ts"
 
 /**
  * Prerenders the site after `vite build`, so every route is real HTML for
@@ -19,6 +19,7 @@ import { registryItems } from "./registry.ts"
  *   llms.txt, llms-full.txt the site for language models
  *   sitemap.xml, robots.txt
  *   r/<name>.json           the Registry items the shadcn CLI installs (see registry.ts)
+ *   r/registry.json         the index of every item
  *
  * It is a `closeBundle` hook, so it runs for every `vite build`: `pnpm build`
  * and the deploy's own build alike. `vite` and `vitest` never run it.
@@ -221,6 +222,7 @@ export const prerenderPlugin = (): Plugin => {
       await write(join(outDir, "llms-full.txt"), result.llmsFullTxt(docPages))
       const items = await registryItems(config.root)
       for (const item of items) await write(join(outDir, "r", `${item.name}.json`), `${JSON.stringify(item, null, 2)}\n`)
+      await write(join(outDir, "r", "registry.json"), `${JSON.stringify(registryIndex(items), null, 2)}\n`)
 
       config.logger.info(
         `prerendered ${result.pages.length} pages, ${

@@ -7,7 +7,9 @@
  *    does: the Kit snapshot this repo pins, the compiler options, the Tailwind
  *    plugin, the `imports` field and a `components.json` whose `@effectcn`
  *    registry is `dist/r`, served on localhost.
- * 2. Runs `shadcn add @effectcn/<item>` for each item, twice.
+ * 2. Runs `shadcn add @effectcn/<item>` for every item in `/r/registry.json`,
+ *    then again with another `style` in `components.json`: the Registry has one
+ *    look whatever the style, so the second run must change nothing.
  * 3. Checks every installed file is byte-identical to its source, that
  *    `tailwind.css` has one `@custom-variant dark` line, that the Kit snapshot
  *    is unchanged, and that the app type-checks and builds.
@@ -24,12 +26,15 @@ import { join } from "node:path"
 
 /** The CLI version the docs pin. Moving it is a deliberate change: a release could start rewriting our files. */
 const shadcnVersion = "4.23.1"
-/** The items to install. Their Registry dependencies come with them. */
-const install = ["button"]
-
 const repo = new URL("../", import.meta.url).pathname
 const dist = join(repo, "dist")
 const ours = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"))
+
+if (!existsSync(join(dist, "r", "registry.json"))) throw new Error("test:registry: no dist/r/registry.json. Run `pnpm build` first.")
+/** Every item the Registry indexes. */
+const install: ReadonlyArray<string> = JSON.parse(readFileSync(join(dist, "r", "registry.json"), "utf8")).items.map(
+  (item: { readonly name: string }) => item.name
+)
 
 interface Item {
   readonly name: string
@@ -37,8 +42,6 @@ interface Item {
   readonly files: ReadonlyArray<{ readonly path: string; readonly type: string; readonly target?: string }>
 }
 const readItem = (name: string): Item => JSON.parse(readFileSync(join(dist, "r", `${name}.json`), "utf8"))
-
-if (!existsSync(join(dist, "r"))) throw new Error("test:registry: no dist/r. Run `pnpm build` first.")
 
 /** Runs a command, printing its output. Asynchronous, so the server below keeps answering the CLI meanwhile. */
 const run = (cwd: string, command: string, args: ReadonlyArray<string>): Promise<void> => {
@@ -101,12 +104,11 @@ try {
   writeFileSync(join(app, "src/styles/tailwind.css"), `@import "tailwindcss";\n`)
   writeFileSync(join(app, "src/main.ts"), readFileSync(join(repo, "snippets/main.ts")))
   writeFileSync(join(app, "src/Counter.ts"), readFileSync(join(repo, "snippets/Counter.ts")))
-  writeFileSync(
-    join(app, "components.json"),
+  const componentsJson = (style: string): string =>
     `${
       JSON.stringify(
         {
-          style: "base-nova",
+          style,
           tailwind: { css: "src/styles/tailwind.css", baseColor: "neutral" },
           aliases: { components: "#ui", ui: "#ui", lib: "#lib", utils: "#lib/cn" },
           registries: { "@effectcn": `http://localhost:${port}/r/{name}.json` }
@@ -115,12 +117,13 @@ try {
         2
       )
     }\n`
-  )
+  writeFileSync(join(app, "components.json"), componentsJson("base-nova"))
 
-  // Install, then again: the second run must change nothing.
+  // Install, then again under another style: the second run must change nothing.
   const add = ["dlx", `shadcn@${shadcnVersion}`, "add", ...install.map((name) => `@effectcn/${name}`), "-y"]
   await run(app, "pnpm", add)
   const tailwindCss = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
+  writeFileSync(join(app, "components.json"), componentsJson("radix-lyra"))
   await run(app, "pnpm", add)
 
   // Every file of every item that came with the install.
@@ -143,7 +146,7 @@ try {
 
   const css = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
   check(css.split("@custom-variant dark").length - 1 === 1, "tailwind.css has one @custom-variant dark line")
-  check(css === tailwindCss, "installing again leaves tailwind.css as it was")
+  check(css === tailwindCss, "installing again under another style leaves tailwind.css as it was")
 
   const installedPackage = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
   for (const kit of ["effect", "@effect/ui", "@effect/ui-kit"]) {
@@ -174,4 +177,4 @@ if (failures.length > 0) {
   process.exit(1)
 }
 rmSync(folder, { recursive: true })
-console.log(`\ntest:registry: ${[...install].join(", ")} installed and checked`)
+console.log(`\ntest:registry: ${install.length} items installed and checked`)
