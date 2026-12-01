@@ -3,13 +3,15 @@
  * user would, and checks the result. Run it with `pnpm test:registry`, which
  * builds first.
  *
- * 1. Sets up a Vite app in a temporary folder the way the Installation guide
- *    does: the Kit snapshot this repo pins, the compiler options, the Tailwind
- *    plugin, the `imports` field and a `components.json` whose `@effectcn`
- *    registry is `dist/r`, served on localhost.
- * 2. Runs `shadcn add @effectcn/<item>` for every item in `/r/registry.json`,
- *    then again with another `style` in `components.json`: the Registry has one
- *    look whatever the style, so the second run must change nothing.
+ * 1. Follows the Installation guide in a temporary folder, step by step, from
+ *    the same snippets and command the guide shows: `snippets/create.sh`, the
+ *    compiler options, the Tailwind plugin and stylesheet, the `imports`
+ *    field, `snippets/components.json` with its `@effectcn` registry pointed
+ *    at `dist/r` served on localhost, `addCommand("button")`, then the Counter
+ *    and `main.ts`.
+ * 2. Adds every other item in `/r/registry.json`, then all of them again with
+ *    another `style` in `components.json`: the Registry has one look whatever
+ *    the style, so the second run must change nothing.
  * 3. Checks every installed file is byte-identical to its source, that
  *    `tailwind.css` has one `@custom-variant dark` line, that the Kit snapshot
  *    is unchanged, and that the app type-checks and builds.
@@ -23,9 +25,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { addCommand } from "../src/lib/install.ts"
 
-/** The CLI version the docs pin. Moving it is a deliberate change: a release could start rewriting our files. */
-const shadcnVersion = "4.23.1"
 const repo = new URL("../", import.meta.url).pathname
 const dist = join(repo, "dist")
 const ours = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"))
@@ -78,53 +79,46 @@ const check = (ok: boolean, what: string): void => {
 }
 
 try {
-  // The Installation guide.
-  await run(folder, "pnpm", ["create", "vite", "my-app", "--template", "vanilla-ts", "--no-interactive"])
-  await run(app, "pnpm", [
-    "add",
-    `effect@${ours.dependencies.effect}`,
-    `@effect/ui@${ours.dependencies["@effect/ui"]}`,
-    `@effect/ui-kit@${ours.dependencies["@effect/ui-kit"]}`
-  ])
-  await run(app, "pnpm", ["add", "-D", "tailwindcss", "@tailwindcss/vite"])
+  const snippet = (name: string): string => readFileSync(join(repo, "snippets", name), "utf8")
+  const json = (path: string) => JSON.parse(readFileSync(path, "utf8"))
+  /** Runs a shell line from the guide, as a user pastes it. */
+  const shell = (cwd: string, script: string) => run(cwd, "sh", ["-e", "-c", script])
+
+  // The Installation guide, step by step.
+  await shell(folder, snippet("create.sh"))
 
   const tsconfig = join(app, "tsconfig.json")
-  writeFileSync(
-    tsconfig,
-    readFileSync(tsconfig, "utf8").replace(
-      /"compilerOptions": \{/,
-      `"compilerOptions": {\n    "strict": true,\n    "exactOptionalPropertyTypes": true,`
-    )
-  )
-  const packageJson = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
-  writeFileSync(join(app, "package.json"), `${JSON.stringify({ ...packageJson, imports: ours.imports }, null, 2)}\n`)
-  writeFileSync(join(app, "vite.config.ts"), readFileSync(join(repo, "snippets/vite.config.ts")))
-  rmSync(join(app, "src"), { recursive: true })
-  await mkdirSync(join(app, "src/styles"), { recursive: true })
-  writeFileSync(join(app, "src/styles/tailwind.css"), `@import "tailwindcss";\n`)
-  writeFileSync(join(app, "src/main.ts"), readFileSync(join(repo, "snippets/main.ts")))
-  writeFileSync(join(app, "src/Counter.ts"), readFileSync(join(repo, "snippets/Counter.ts")))
-  const componentsJson = (style: string): string =>
-    `${
-      JSON.stringify(
-        {
-          style,
-          tailwind: { css: "src/styles/tailwind.css", baseColor: "neutral" },
-          aliases: { components: "#ui", ui: "#ui", lib: "#lib", utils: "#lib/cn" },
-          registries: { "@effectcn": `http://localhost:${port}/r/{name}.json` }
-        },
-        null,
-        2
-      )
-    }\n`
-  writeFileSync(join(app, "components.json"), componentsJson("base-nova"))
+  const flags = Object.entries(JSON.parse(snippet("tsconfig.json")).compilerOptions)
+    .map(([name, value]) => `\n    ${JSON.stringify(name)}: ${JSON.stringify(value)},`)
+    .join("")
+  writeFileSync(tsconfig, readFileSync(tsconfig, "utf8").replace(/"compilerOptions": \{/, `"compilerOptions": {${flags}`))
 
-  // Install, then again under another style: the second run must change nothing.
-  const add = ["dlx", `shadcn@${shadcnVersion}`, "add", ...install.map((name) => `@effectcn/${name}`), "-y"]
-  await run(app, "pnpm", add)
+  writeFileSync(join(app, "vite.config.ts"), snippet("vite.config.ts"))
+  mkdirSync(join(app, "src/styles"), { recursive: true })
+  writeFileSync(join(app, "src/styles/tailwind.css"), snippet("tailwind.css"))
+
+  const packageJson = json(join(app, "package.json"))
+  writeFileSync(join(app, "package.json"), `${JSON.stringify({ ...packageJson, ...JSON.parse(snippet("package.json")) }, null, 2)}\n`)
+
+  const componentsJson = (style: string): string =>
+    snippet("components.json")
+      .replace("https://www.effectcn.com/r/{name}.json", `http://localhost:${port}/r/{name}.json`)
+      .replace(/"style": "[^"]+"/, `"style": "${style}"`)
+  writeFileSync(join(app, "components.json"), componentsJson("base-nova"))
+  if (!readFileSync(join(app, "components.json"), "utf8").includes(`localhost:${port}`)) {
+    throw new Error("test:registry: snippets/components.json no longer names https://www.effectcn.com/r/{name}.json")
+  }
+
+  await shell(app, addCommand("button"))
+  writeFileSync(join(app, "src/Counter.ts"), snippet("Counter.ts"))
+  writeFileSync(join(app, "src/main.ts"), snippet("main.ts"))
+
+  // Everything else, then all of it again under another style: the second run must change nothing.
+  const add = `${addCommand(...install)} -y`
+  await shell(app, add)
   const tailwindCss = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
   writeFileSync(join(app, "components.json"), componentsJson("radix-lyra"))
-  await run(app, "pnpm", add)
+  await shell(app, add)
 
   // Every file of every item that came with the install.
   const installed = new Set<string>()

@@ -1,5 +1,6 @@
 import { componentHref, componentsHref, docsHref } from "../routes.ts"
 import type { Code } from "./code.ts"
+import { addCommand } from "./install.ts"
 import { type Showcase, showcases } from "./showcase.ts"
 import { absoluteUrl, docs, plain, relatedEntries, site } from "./site.ts"
 
@@ -61,8 +62,9 @@ export const componentMarkdown = (entry: Showcase, level = 1): string => {
       `- Built on: \`${entry.name}\` from \`@effect/ui-kit\``
     ].join("\n"),
     h(1, "Installation"),
-    `1. Set up the project once: the packages, Tailwind CSS, the theme tokens and the \`cn\` helper. See [Installation](${absoluteUrl(`${docsHref("installation")}.md`)}).\n2. Copy the file below to \`src/ui/${entry.slug}.ts\`. The kit owns behaviour, ARIA and data attributes. This file is the look, written with Tailwind classes, and it is yours to change.\n3. Import it.`,
-    `\`src/ui/${entry.slug}.ts\``,
+    `1. Set up the project once: the packages, Tailwind CSS, the import aliases and \`components.json\`. See [Installation](${absoluteUrl(`${docsHref("installation")}.md`)}).\n2. Add the component with the shadcn CLI. It writes the file below to \`src/ui/${entry.slug}.ts\`, with the files it builds on. The kit owns behaviour, ARIA and data attributes. This file is the look, written with Tailwind classes, and it is yours to change.\n3. Import it.`,
+    fence(addCommand(entry.slug), "sh"),
+    `Or copy the file by hand: \`src/ui/${entry.slug}.ts\``,
     code(entry.source),
     fence(usageImport(entry), "ts"),
     hero && h(1, "Usage"),
@@ -90,7 +92,7 @@ export const componentMarkdown = (entry: Showcase, level = 1): string => {
 }
 
 const summary = (): string =>
-  `effectcn is a copy-the-code component library for Effect UI: ${showcases.length} components built on the headless @effect/ui-kit and styled with Tailwind CSS, with live examples, themes and manual install steps. It is not a package: you copy one file per component into \`src/ui/\` and own it from then on.`
+  `effectcn is a copy-the-code component library for Effect UI: ${showcases.length} components built on the headless @effect/ui-kit and styled with Tailwind CSS, with live examples and themes. It is a registry for the shadcn CLI, not a package: \`shadcn add @effectcn/<slug>\` writes one file per component into \`src/ui/\`, and you own it from then on.`
 
 /** `/llms.txt`, in the llmstxt.org format: a title, a summary and sections of links. */
 export const llmsTxt = (): string =>
@@ -103,7 +105,7 @@ export const llmsTxt = (): string =>
       "- Effect UI (`@effect/ui`) is a frontend framework for Effect. A component is Schemas for its props, Model and messages, and pure `init`, `update` and `view` functions.",
       "- `@effect/ui-kit` is its headless component library. It owns behaviour, keyboard handling, ARIA and data attributes, and draws nothing.",
       "- effectcn is the styled layer: one TypeScript file per component, written with Tailwind CSS v4 classes that read a small set of theme tokens.",
-      "- There is no command-line installer and no npm package. Installation is manual: set up the project once, then copy `src/ui/<slug>.ts` from the component's page.",
+      `- effectcn is a registry for the shadcn CLI, not an npm package. Set the project up once, then \`${addCommand("<slug>")}\` writes \`src/ui/<slug>.ts\` into it, and you own the code from then on. Always use the \`@effectcn/\` prefix: a bare name installs from another registry.`,
       "- Effect UI is in public preview and installs from snapshot builds, so the kit's APIs can change.",
       "- Every page has a Markdown version at the same address with `.md` added."
     ].join("\n"),
@@ -111,7 +113,7 @@ export const llmsTxt = (): string =>
     docs.map((doc) => `- [${doc.title}](${absoluteUrl(`${docsHref(doc.slug)}.md`)}): ${doc.description}`).join("\n"),
     "## Components",
     showcases.map((entry) =>
-      `- [${entry.name}](${absoluteUrl(`${componentHref(entry.slug)}.md`)}): ${plain(entry.description)}`
+      `- [${entry.name}](${absoluteUrl(`${componentHref(entry.slug)}.md`)}): ${plain(entry.description)} Install: \`${addCommand(entry.slug)}\``
     ).join("\n"),
     "## Optional",
     [

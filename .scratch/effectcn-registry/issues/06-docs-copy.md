@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Following the guide verbatim in an empty dir yields a working app with Button (same steps as test:registry)
-- [ ] seo/markdown tests updated and passing
+- [x] Following the guide verbatim in an empty dir yields a working app with Button (same steps as test:registry)
+- [x] seo/markdown tests updated and passing
