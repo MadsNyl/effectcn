@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A deliberately broken item makes the deploy script fail before deploying
-- [ ] Workflow file valid and green on the PR
+- [x] A deliberately broken item makes the deploy script fail before deploying (checked with a stub `alchemy` on PATH: `separator` importing the repo-only `#lib/site` passes the repo's `tsc`, fails `test:registry` at the installed project's `tsc`, deploy exits 1, Alchemy never runs)
+- [ ] Workflow file valid and green on the PR (valid: `actionlint` passes; green: checked once the branch is pushed)

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "plan": "alchemy plan --stage prod",
-    "deploy": "alchemy deploy --stage prod",
+    "test:registry": "pnpm --dir .. test:registry",
+    "deploy": "pnpm run test:registry && alchemy deploy --stage prod",
     "destroy": "alchemy destroy --stage prod",
     "typecheck": "tsc"
   },
