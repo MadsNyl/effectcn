@@ -19,6 +19,11 @@ parts, props, events and data attributes. A Showcase is documentation; a
 Registry item is what gets installed.
 _Avoid_: registry, registry entry (for this meaning).
 
+**Style**
+A complete look shared by every Component file: corner radius, text size,
+spacing. A project picks one Style; each Component file it installs is written
+in that Style alone. Distinct from a theme, which only sets colours.
+
 **Kit snapshot**
 The exact build of `@effect/ui` and `@effect/ui-kit` that the Registry's items
 were checked against. A project should use the same one.
