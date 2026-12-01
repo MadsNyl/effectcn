@@ -1,7 +1,8 @@
 import { Head } from "@effect/ui"
 import { HtmlHead } from "@effect/ui/html"
 import { type AppRoute, componentHref, componentsHref, docsHref, homeHref } from "../routes.ts"
-import { type ComponentEntry, findEntry, registry } from "./registry.ts"
+import { componentDependencies, origin } from "./registry.ts"
+import { type Showcase, findShowcase, showcases } from "./showcase.ts"
 
 /**
  * What search engines and answer engines read about each page: the title,
@@ -11,8 +12,7 @@ import { type ComponentEntry, findEntry, registry } from "./registry.ts"
  */
 export const site = {
   name: "effectcn",
-  /** The canonical host. The root domain forwards here. */
-  origin: "https://www.effectcn.com",
+  origin,
   title: "effectcn: Tailwind CSS components for Effect UI",
   tagline: "Tailwind CSS components for Effect UI",
   image: { path: "/social-card.png", width: 2400, height: 1260, alt: "effectcn: Tailwind CSS components for Effect UI" }
@@ -25,14 +25,14 @@ export const docs = [
     title: "Introduction",
     headTitle: "Introduction: what effectcn is",
     description:
-      "What effectcn is: a copy-the-code Tailwind CSS component library for Effect UI, built on the headless @effect/ui-kit. What it gives you and how it installs."
+      "What effectcn is: Tailwind CSS components for Effect UI, built on the headless @effect/ui-kit and installed with the shadcn CLI. What it gives you and how you own the code."
   },
   {
     slug: "installation",
     title: "Installation",
     headTitle: "Installation with Vite and Tailwind CSS",
     description:
-      "Set up an Effect UI app with Vite and Tailwind CSS, add the theme tokens and the cn helper, and copy your first effectcn component."
+      "Set up an Effect UI app with Vite and Tailwind CSS, point the shadcn CLI at the effectcn registry, and add your first component."
   },
   {
     slug: "theming",
@@ -48,7 +48,7 @@ export const absoluteUrl = (path: string): string => `${site.origin}${path === "
 /** Text with the `backticks` of inline code removed, for places that take plain text. */
 export const plain = (text: string): string => text.replaceAll("`", "")
 
-const kindNoun: Record<ComponentEntry["kind"], string> = {
+const kindNoun: Record<Showcase["kind"], string> = {
   component: "component",
   "view-function": "component",
   module: "module"
@@ -56,26 +56,29 @@ const kindNoun: Record<ComponentEntry["kind"], string> = {
 
 /** The site in one sentence, short enough for a search result. */
 export const siteDescription = (): string =>
-  `${registry.length} copy-the-code Tailwind CSS components for Effect UI, built on @effect/ui-kit. Live examples and 16 themes.`
+  `${showcases.length} Tailwind CSS components for Effect UI, built on @effect/ui-kit, that you install as source and own. Live examples and 16 themes.`
 
 /** The kit's name in words: `AlertDialog` is "Alert Dialog", `OTPField` is "OTP Field". */
-export const spacedName = (entry: ComponentEntry): string =>
-  entry.name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+export const spacedName = (showcase: Showcase): string =>
+  showcase.name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
 
-export const componentTitle = (entry: ComponentEntry): string =>
-  `${spacedName(entry)} ${kindNoun[entry.kind]} for Effect UI and Tailwind CSS`
+export const componentTitle = (showcase: Showcase): string =>
+  `${spacedName(showcase)} ${kindNoun[showcase.kind]} for Effect UI and Tailwind CSS`
 
-export const componentDescription = (entry: ComponentEntry): string =>
-  `${plain(entry.description)} A copy-the-code Tailwind CSS ${kindNoun[entry.kind]} for Effect UI, with ${entry.examples.length} live examples.`
+export const componentDescription = (showcase: Showcase): string =>
+  `${plain(showcase.description)} A Tailwind CSS ${kindNoun[showcase.kind]} for Effect UI, yours to own, with ${showcase.examples.length} live examples.`
+
+/** The Component files `showcase`'s file imports, as their Showcases: what it needs installed beside it. */
+export const requiredShowcases = (showcase: Showcase): ReadonlyArray<Showcase> =>
+  componentDependencies(showcase.source.raw).components.flatMap((slug) => findShowcase(slug) ?? [])
 
 /** The other components this page's file and examples import, in name order. */
-export const relatedEntries = (entry: ComponentEntry): ReadonlyArray<ComponentEntry> => {
-  const slugs = new Set<string>()
-  for (const code of [entry.source, ...entry.examples.map((example) => example.code)]) {
-    for (const match of code.raw.matchAll(/from "#ui\/([a-z-]+)"/g)) slugs.add(match[1]!)
-  }
-  slugs.delete(entry.slug)
-  return registry.filter((other) => slugs.has(other.slug))
+export const relatedShowcases = (showcase: Showcase): ReadonlyArray<Showcase> => {
+  const slugs = new Set(
+    [showcase.source, ...showcase.examples.map((example) => example.code)].flatMap((code) => componentDependencies(code.raw).components)
+  )
+  slugs.delete(showcase.slug)
+  return showcases.filter((other) => slugs.has(other.slug))
 }
 
 export interface PageMeta {
@@ -106,22 +109,22 @@ export const pageMeta = (route: AppRoute): PageMeta => {
     case "Components":
       return {
         title: `Effect UI components with Tailwind CSS · ${site.name}`,
-        description: `All ${registry.length} effectcn components for Effect UI, from Accordion to Virtual List, each with live examples, the Tailwind CSS source to copy and an API reference.`,
+        description: `All ${showcases.length} effectcn components for Effect UI, from Accordion to Virtual List, each with live examples, the Tailwind CSS source you install and an API reference.`,
         path: componentsHref,
         kind: "index",
         breadcrumbs: [[site.name, homeHref], ["Components", componentsHref]]
       }
     case "Component": {
-      const entry = findEntry(route.params.slug)
-      if (entry === undefined) return notFound
-      const path = componentHref(entry.slug)
+      const showcase = findShowcase(route.params.slug)
+      if (showcase === undefined) return notFound
+      const path = componentHref(showcase.slug)
       return {
-        title: `${componentTitle(entry)} · ${site.name}`,
-        description: componentDescription(entry),
+        title: `${componentTitle(showcase)} · ${site.name}`,
+        description: componentDescription(showcase),
         path,
         markdown: `${path}.md`,
         kind: "component",
-        breadcrumbs: [[site.name, homeHref], ["Components", componentsHref], [entry.name, path]]
+        breadcrumbs: [[site.name, homeHref], ["Components", componentsHref], [showcase.name, path]]
       }
     }
     case "Docs": {
@@ -205,12 +208,12 @@ const structuredData = (route: AppRoute, meta: PageMeta): ReadonlyArray<object> 
           isPartOf: { "@id": websiteId },
           mainEntity: {
             "@type": "ItemList",
-            numberOfItems: registry.length,
-            itemListElement: registry.map((entry, index) => ({
+            numberOfItems: showcases.length,
+            itemListElement: showcases.map((showcase, index) => ({
               "@type": "ListItem",
               position: index + 1,
-              name: entry.name,
-              url: absoluteUrl(componentHref(entry.slug))
+              name: showcase.name,
+              url: absoluteUrl(componentHref(showcase.slug))
             }))
           }
         },
@@ -219,12 +222,12 @@ const structuredData = (route: AppRoute, meta: PageMeta): ReadonlyArray<object> 
       ]
     case "component":
     case "doc": {
-      const entry = route._tag === "Component" ? findEntry(route.params.slug) : undefined
+      const showcase = route._tag === "Component" ? findShowcase(route.params.slug) : undefined
       return [
         {
           "@type": "TechArticle",
           "@id": `${url}#article`,
-          headline: entry === undefined ? meta.breadcrumbs.at(-1)![0] : componentTitle(entry),
+          headline: showcase === undefined ? meta.breadcrumbs.at(-1)![0] : componentTitle(showcase),
           name: meta.title,
           description: meta.description,
           url,
@@ -234,12 +237,12 @@ const structuredData = (route: AppRoute, meta: PageMeta): ReadonlyArray<object> 
           isPartOf: { "@id": websiteId },
           author: { "@id": organizationId },
           publisher: { "@id": organizationId },
-          ...(entry === undefined ? {} : {
+          ...(showcase === undefined ? {} : {
             articleSection: "Components",
             about: {
               "@type": "SoftwareSourceCode",
-              name: entry.name,
-              description: plain(entry.description),
+              name: showcase.name,
+              description: plain(showcase.description),
               programmingLanguage: "TypeScript",
               codeSampleType: "full solution"
             }

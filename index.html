@@ -15,9 +15,10 @@
       try {
         const root = document.documentElement
         root.dataset.theme = localStorage.getItem("gallery:theme") ?? "effect"
-        root.dataset.mode = localStorage.getItem("gallery:mode") ??
+        const mode = localStorage.getItem("gallery:mode") ??
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-        if (root.dataset.mode === "dark") {
+        root.classList.toggle("dark", mode === "dark")
+        if (mode === "dark") {
           document.querySelector('meta[name="theme-color"]').content = "#0c0c0d"
         }
       } catch {}

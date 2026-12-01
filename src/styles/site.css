@@ -11,7 +11,7 @@
   --tk-punctuation: #6e6e76;
 }
 
-[data-mode="dark"] {
+.dark {
   --tk-keyword: #f08db4;
   --tk-string: #7fd6a6;
   --tk-function: #b7a4ff;
@@ -439,6 +439,7 @@ a {
 
 .page > p,
 .example-section > p,
+.install-panel > p,
 .steps > li > p {
   margin: 0 0 14px;
   line-height: 1.65;
@@ -446,6 +447,7 @@ a {
 
 .page > p a,
 .steps > li > p a,
+.install-panel > p a,
 .list a {
   font-weight: 500;
   text-underline-offset: 3px;
@@ -631,6 +633,44 @@ a {
 
 .example-tab[aria-selected="true"] {
   border-bottom-color: var(--foreground);
+  color: var(--foreground);
+}
+
+.install > .example-tabs {
+  margin-bottom: 14px;
+}
+
+.install-panel > .steps > li:first-child > h3 {
+  margin-top: 8px;
+}
+
+.install-managers {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.install-manager {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+
+.install-manager:hover {
+  color: var(--foreground);
+}
+
+.install-manager[aria-selected="true"] {
+  background: var(--muted);
   color: var(--foreground);
 }
 
@@ -1015,10 +1055,10 @@ a {
 /* The light/dark button: both are in the markup, the root's mode shows one. */
 
 .mode-button[data-for-mode="dark"],
-[data-mode="dark"] .mode-button[data-for-mode="light"] {
+.dark .mode-button[data-for-mode="light"] {
   display: none;
 }
 
-[data-mode="dark"] .mode-button[data-for-mode="dark"] {
+.dark .mode-button[data-for-mode="dark"] {
   display: inline-grid;
 }

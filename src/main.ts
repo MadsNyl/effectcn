@@ -2,20 +2,21 @@ import { Router } from "@effect/ui"
 import { BrowserHost, BrowserRouter } from "@effect/ui/html"
 import { Effect, Layer } from "effect"
 import { App } from "./App.ts"
-import { loadRegistry } from "./lib/registry.ts"
+import { loadShowcases } from "./lib/showcase.ts"
 import { AppRoute } from "./routes.ts"
 import "./styles/index.css"
 
-await loadRegistry()
+await loadShowcases()
 
-const { theme = "effect", mode } = document.documentElement.dataset
+const { theme = "effect" } = document.documentElement.dataset
+const mode = document.documentElement.classList.contains("dark") ? "dark" as const : "light" as const
 
 const container = document.getElementById("app")!
 
 const Main = BrowserHost.mount(
   App,
   Router.currentRoute(AppRoute).pipe(
-    Effect.map((route) => ({ route, theme, mode: mode === "dark" ? "dark" as const : "light" as const }))
+    Effect.map((route) => ({ route, theme, mode }))
   ),
   container
 ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute })))

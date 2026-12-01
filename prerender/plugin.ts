@@ -3,12 +3,13 @@ import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { createServer, type Plugin, type ResolvedConfig } from "vite"
 import { htmlToMarkdown } from "./markdown.ts"
+import { registryIndex, registryItems } from "./registry.ts"
 
 /**
  * Prerenders the site after `vite build`, so every route is real HTML for
  * crawlers and language-model fetchers, which mostly run no JavaScript.
  *
- * It loads `src/prerender.ts` through Vite (the registry needs
+ * It loads `src/prerender.ts` through Vite (the Showcases need
  * `import.meta.glob` and the `?code` imports), renders every route with
  * Effect UI's server renderer, and writes into the build's output folder:
  *
@@ -17,6 +18,8 @@ import { htmlToMarkdown } from "./markdown.ts"
  *   <route>.md              a Markdown twin of each component and docs page
  *   llms.txt, llms-full.txt the site for language models
  *   sitemap.xml, robots.txt
+ *   r/<name>.json           the Registry items the shadcn CLI installs (see registry.ts)
+ *   r/registry.json         the index of every item
  *
  * It is a `closeBundle` hook, so it runs for every `vite build`: `pnpm build`
  * and the deploy's own build alike. `vite` and `vitest` never run it.
@@ -217,11 +220,14 @@ export const prerenderPlugin = (): Plugin => {
       )
       await write(join(outDir, "llms.txt"), result.llmsTxt)
       await write(join(outDir, "llms-full.txt"), result.llmsFullTxt(docPages))
+      const items = await registryItems(config.root)
+      for (const item of items) await write(join(outDir, "r", `${item.name}.json`), `${JSON.stringify(item, null, 2)}\n`)
+      await write(join(outDir, "r", "registry.json"), `${JSON.stringify(registryIndex(items), null, 2)}\n`)
 
       config.logger.info(
         `prerendered ${result.pages.length} pages, ${
           result.pages.filter((page) => page.meta.markdown !== undefined).length
-        } Markdown twins, sitemap.xml, robots.txt, llms.txt and llms-full.txt in ${Date.now() - started} ms`
+        } Markdown twins, sitemap.xml, robots.txt, llms.txt, llms-full.txt and ${items.length} Registry items in ${Date.now() - started} ms`
       )
     }
   }

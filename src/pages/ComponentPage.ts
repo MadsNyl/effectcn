@@ -4,13 +4,14 @@ import { CodeBlock } from "../components/CodeBlock.ts"
 import { Example } from "../components/Example.ts"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "../components/Icon.ts"
+import { Install } from "../components/Install.ts"
 import { plainCode } from "../lib/code.ts"
 import { usageImport } from "../lib/markdown.ts"
-import { type ComponentEntry, findEntry, registry, sourceUrl } from "../lib/registry.ts"
-import { plain, relatedEntries } from "../lib/site.ts"
-import { componentHref, docsHref } from "../routes.ts"
+import { type Showcase, findShowcase, showcases, sourceUrl } from "../lib/showcase.ts"
+import { plain, relatedShowcases } from "../lib/site.ts"
+import { componentHref } from "../routes.ts"
 
-const kindLabel: Record<ComponentEntry["kind"], string> = {
+const kindLabel: Record<Showcase["kind"], string> = {
   component: "Headless component",
   "view-function": "View function",
   module: "Module"
@@ -49,70 +50,50 @@ export const ComponentPage = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const entry = findEntry(h.props.slug)
-    if (entry === undefined) {
+    const showcase = findShowcase(h.props.slug)
+    if (showcase === undefined) {
       return h.article.class("page").children(
         h.h1.children("Component not found"),
         h.p.class("lead").children(`There is no component called "${h.props.slug}".`)
       )
     }
-    const index = registry.indexOf(entry)
-    const previous = registry[index - 1]
-    const next = registry[index + 1]
-    const [hero, ...examples] = entry.examples
-    const usage = plainCode(usageImport(entry), "ts")
-    const related = relatedEntries(entry)
+    const index = showcases.indexOf(showcase)
+    const previous = showcases[index - 1]
+    const next = showcases[index + 1]
+    const [hero, ...examples] = showcase.examples
+    const usage = plainCode(usageImport(showcase), "ts")
+    const related = relatedShowcases(showcase)
     const sections: Array<readonly [string, string]> = [
       ["installation", "Installation"],
       ["usage", "Usage"],
       ...(examples.length > 0 ? [["examples", "Examples"] as const] : []),
-      ...(entry.parts ? [["anatomy", "Anatomy"] as const] : []),
-      ...(entry.props || entry.events || entry.dataAttributes ? [["api", "API reference"] as const] : []),
+      ...(showcase.parts ? [["anatomy", "Anatomy"] as const] : []),
+      ...(showcase.props || showcase.events || showcase.dataAttributes ? [["api", "API reference"] as const] : []),
       ...(related.length > 0 ? [["related", "Related components"] as const] : [])
     ]
     return h.div.class("page-grid").children(
       h.article.class("page").children(
         h.header.class("page-header").children(
           h.div.class("page-kicker").children(
-            h.span.class("badge").children(kindLabel[entry.kind]),
-            h.a.class("page-source").attrs({ href: sourceUrl(entry), target: "_blank", rel: "noreferrer" })
+            h.span.class("badge").children(kindLabel[showcase.kind]),
+            h.a.class("page-source").attrs({ href: sourceUrl(showcase), target: "_blank", rel: "noreferrer" })
               .children("Source", Icon(h, "external"))
           ),
-          h.h1.children(entry.name),
-          h.p.class("lead").children(Inline(h, entry.description))
+          h.h1.children(showcase.name),
+          h.p.class("lead").children(Inline(h, showcase.description))
         ),
         hero && Example(h, {
-          key: `${entry.slug}/${hero.id}`,
+          key: `${showcase.slug}/${hero.id}`,
           props: { code: hero.code, layout: hero.layout },
           slots: { preview: hero.render(h) }
         }),
         h.h2.id("installation").children("Installation"),
-        h.ol.class("steps").children(
-          h.li.children(
-            h.h3.children("Set up the project"),
-            h.p.children(
-              "Once per project: the packages, Tailwind CSS, the theme tokens and the ",
-              h.code.children("cn"),
-              " helper. Follow ",
-              h.a.attr("href", docsHref("installation")).children("Installation"),
-              "."
-            )
-          ),
-          h.li.children(
-            h.h3.children("Copy the component into your project"),
-            h.p.children(
-              "The kit owns behaviour, ARIA and data attributes. This file is the look, written with Tailwind classes, and it is yours to change."
-            ),
-            CodeBlock(h, {
-              key: "source",
-              props: { code: entry.source, title: `src/ui/${entry.slug}.ts`, collapsible: true }
-            })
-          ),
-          h.li.children(
-            h.h3.children("Import it"),
-            CodeBlock(h, { key: "usage", props: { code: usage } })
-          )
-        ),
+        Install(h, {
+          key: `install/${showcase.slug}`,
+          props: { showcase }
+        }),
+        h.p.children("Then import it:"),
+        CodeBlock(h, { key: "usage", props: { code: usage } }),
         h.h2.id("usage").children("Usage"),
         hero && CodeBlock(h, {
           key: "usage-example",
@@ -124,28 +105,28 @@ export const ComponentPage = Html.component({
             h.h3.id(example.id).children(example.title),
             example.description !== undefined && h.p.children(Inline(h, example.description)),
             Example(h, {
-              key: `${entry.slug}/${example.id}`,
+              key: `${showcase.slug}/${example.id}`,
               props: { code: example.code, layout: example.layout },
               slots: { preview: example.render(h) }
             })
           )
         ),
-        entry.parts && h.h2.id("anatomy").children("Anatomy"),
-        entry.parts && h.p.children(
+        showcase.parts && h.h2.id("anatomy").children("Anatomy"),
+        showcase.parts && h.p.children(
           "The parts the ",
           h.code.children("view"),
           " closure receives. Apply each one to an element of your own."
         ),
-        entry.parts && Table(h, ["Part", "Description"], entry.parts.map((part) => [part.name, part.description])),
-        (entry.props || entry.events || entry.dataAttributes) && h.h2.id("api").children("API reference"),
-        entry.props && h.h3.children("Props"),
-        entry.props &&
-          Table(h, ["Prop", "Type", "Description"], entry.props.map((prop) => [prop.name, prop.type, prop.description])),
-        entry.events && h.h3.children("Events"),
-        entry.events && Table(h, ["Event", "Description"], entry.events.map((event) => [event.name, event.description])),
-        entry.dataAttributes && h.h3.children("Data attributes"),
-        entry.dataAttributes &&
-          Table(h, ["Attribute", "Description"], entry.dataAttributes.map((attribute) => [attribute.name, attribute.description])),
+        showcase.parts && Table(h, ["Part", "Description"], showcase.parts.map((part) => [part.name, part.description])),
+        (showcase.props || showcase.events || showcase.dataAttributes) && h.h2.id("api").children("API reference"),
+        showcase.props && h.h3.children("Props"),
+        showcase.props &&
+          Table(h, ["Prop", "Type", "Description"], showcase.props.map((prop) => [prop.name, prop.type, prop.description])),
+        showcase.events && h.h3.children("Events"),
+        showcase.events && Table(h, ["Event", "Description"], showcase.events.map((event) => [event.name, event.description])),
+        showcase.dataAttributes && h.h3.children("Data attributes"),
+        showcase.dataAttributes &&
+          Table(h, ["Attribute", "Description"], showcase.dataAttributes.map((attribute) => [attribute.name, attribute.description])),
         related.length > 0 && h.h2.id("related").children("Related components"),
         related.length > 0 && h.p.children(`The components this page's file and examples import.`),
         related.length > 0 && h.ul.class("list").children(

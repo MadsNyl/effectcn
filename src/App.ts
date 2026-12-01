@@ -4,7 +4,7 @@ import { Effect, Schema } from "effect"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "./components/Icon.ts"
 import { Logo } from "./components/Logo.ts"
-import { registry } from "./lib/registry.ts"
+import { showcases } from "./lib/showcase.ts"
 import { docs, headEntries } from "./lib/site.ts"
 import { themes } from "./lib/themes.ts"
 import { ComponentPage } from "./pages/ComponentPage.ts"
@@ -31,7 +31,7 @@ const ApplyTheme = Command.make(
   ({ theme, mode }) =>
     Effect.sync(() => {
       document.documentElement.dataset.theme = theme
-      document.documentElement.dataset.mode = mode
+      document.documentElement.classList.toggle("dark", mode === "dark")
       // The browser's own chrome takes the page's background.
       const background = getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
       if (background !== "") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background)
@@ -88,7 +88,7 @@ export const App = Html.component({
     const currentPath = AppRoute.printPath(route)
     const current = themes.find((theme) => theme.id === model.theme) ?? themes[0]
     const filter = model.filter.trim().toLowerCase()
-    const visible = registry.filter((entry) => entry.name.toLowerCase().includes(filter))
+    const visible = showcases.filter((showcase) => showcase.name.toLowerCase().includes(filter))
     const navLink = (href: string, label: string) =>
       h.a.class("side-link").attrs({
         href,
@@ -143,7 +143,7 @@ export const App = Html.component({
               )
             ),
             h.span.class("header-rule"),
-            // Both are drawn and the root's `data-mode` shows one, so the prerendered
+            // Both are drawn and the root's `dark` class shows one, so the prerendered
             // page has the right button before the app mounts.
             h.button.class("icon-button mode-button").attrs({
               type: "button",
@@ -180,7 +180,7 @@ export const App = Html.component({
                   .value(model.filter)
                   .on("input", ({ value }) => AppMessage.UpdatedFilter({ value }))
               ),
-              ...visible.map((entry) => navLink(componentHref(entry.slug), entry.name)),
+              ...visible.map((showcase) => navLink(componentHref(showcase.slug), showcase.name)),
               visible.length === 0 && h.p.class("side-empty").children("No components match.")
             )
           ),

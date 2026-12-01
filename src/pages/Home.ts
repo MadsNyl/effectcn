@@ -1,7 +1,7 @@
 import type { Html } from "@effect/ui/html"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "../components/Icon.ts"
-import { findEntry, registry } from "../lib/registry.ts"
+import { findShowcase, showcases } from "../lib/showcase.ts"
 import { componentHref, componentsHref, docsHref } from "../routes.ts"
 
 /**
@@ -28,10 +28,10 @@ const bento: ReadonlyArray<{ slug: string; example: string; cols: number; rows?:
   { slug: "menu", example: "icons", cols: 4 }
 ]
 
-export const ComponentCard = <M>(h: Html.H<M>, entry: { slug: string; name: string; description: string }) =>
-  h.a.class("card-link").attr("href", componentHref(entry.slug)).children(
-    h.span.class("card-link-title").children(entry.name),
-    h.span.class("card-link-text").children(entry.description.replaceAll("`", ""))
+export const ComponentCard = <M>(h: Html.H<M>, showcase: { slug: string; name: string; description: string }) =>
+  h.a.class("card-link").attr("href", componentHref(showcase.slug)).children(
+    h.span.class("card-link-title").children(showcase.name),
+    h.span.class("card-link-text").children(showcase.description.replaceAll("`", ""))
   )
 
 export const Home = <M>(h: Html.H<M>) =>
@@ -41,8 +41,8 @@ export const Home = <M>(h: Html.H<M>) =>
         .children(h.span.class("hero-pill-dot"), "Effect UI is in public preview", Icon(h, "arrowRight")),
       h.h1.children("The foundation for your Effect design system"),
       h.p.class("lead").children(
-        `All ${registry.length} headless components of @effect/ui-kit, styled with Tailwind CSS. `,
-        "Open the code, copy it, and make it yours."
+        `All ${showcases.length} headless components of @effect/ui-kit, styled with Tailwind CSS. `,
+        "Add one to your project as source, and it is yours to change."
       ),
       h.div.class("hero-actions").children(
         h.a.class(buttonVariants()).attr("href", docsHref("installation")).children("Get started"),
@@ -51,15 +51,15 @@ export const Home = <M>(h: Html.H<M>) =>
     ),
     h.section.class("bento").children(
       ...bento.flatMap((tile) => {
-        const entry = findEntry(tile.slug)
-        const example = entry?.examples.find((item) => item.id === tile.example) ?? entry?.examples[0]
-        return entry && example
+        const showcase = findShowcase(tile.slug)
+        const example = showcase?.examples.find((item) => item.id === tile.example) ?? showcase?.examples[0]
+        return showcase && example
           ? [
             h.div.class("bento-tile").style({
               "--cols": String(tile.cols),
               "--rows": String(tile.rows ?? 1)
             }).children(
-              h.a.class("bento-label").attr("href", componentHref(tile.slug)).children(entry.name, Icon(h, "arrowRight")),
+              h.a.class("bento-label").attr("href", componentHref(tile.slug)).children(showcase.name, Icon(h, "arrowRight")),
               h.div.class("bento-body").children(example.render(h))
             )
           ]
@@ -69,7 +69,7 @@ export const Home = <M>(h: Html.H<M>) =>
     h.section.class("home-section").children(
       h.h2.children("Components"),
       h.p.class("muted").children("Every component the kit ships, each with variants and the code behind them."),
-      h.div.class("card-grid").children(...registry.map((entry) => ComponentCard(h, entry)))
+      h.div.class("card-grid").children(...showcases.map((showcase) => ComponentCard(h, showcase)))
     )
   )
 
@@ -78,8 +78,8 @@ export const ComponentsIndex = <M>(h: Html.H<M>) =>
     h.header.class("page-header").children(
       h.h1.children("Components"),
       h.p.class("lead").children(
-        `The ${registry.length} components of @effect/ui-kit. Each page has live examples, the code they run and the styles to copy.`
+        `The ${showcases.length} components of @effect/ui-kit. Each page has live examples, the code they run and the styles to copy.`
       )
     ),
-    h.div.class("card-grid").children(...registry.map((entry) => ComponentCard(h, entry)))
+    h.div.class("card-grid").children(...showcases.map((showcase) => ComponentCard(h, showcase)))
   )

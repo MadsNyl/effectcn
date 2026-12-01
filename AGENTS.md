@@ -1,9 +1,14 @@
 # effectcn
 
-A copy-the-code component library for `@effect/ui-kit`: every kit component gets a
-copyable **Tailwind CSS code component** (`src/ui/<slug>.ts`) and a page with
-live examples in several variants, the code each example runs (Preview / Code
-tabs with copy), and manual installation steps. No backend.
+A component registry for `@effect/ui-kit`: every kit component gets a
+**Tailwind CSS code component** (`src/ui/<slug>.ts`) that people install with
+the shadcn CLI and then own, and a page with live examples in several
+variants, the code each example runs (Preview / Code tabs with copy), and
+CLI and manual installation steps. No backend.
+
+Words (see `GLOSSARY.md`): a component's page is its **Showcase**
+(`src/showcase/<slug>/`); the **Registry** is the install index the shadcn CLI
+reads, never a gallery page.
 
 Read `node_modules/@effect/ui/AGENTS.md` for the framework, and the JSDoc at the
 top of `node_modules/@effect/ui-kit/src/<Name>.ts` for each kit component. Those
@@ -18,27 +23,33 @@ src/
   routes.ts                 AppRoute
   ui/<slug>.ts              THE PRODUCT: one Tailwind component file per kit component
   lib/cn.ts                 cn(): joins classes, tailwind-merge resolves conflicts
-  lib/registry.ts           ComponentEntry / ExampleEntry types; globs registry/*/index.ts
+  lib/showcase.ts           Showcase / ShowcaseExample types; globs showcase/*/index.ts
   lib/code.ts               Code: source highlighted at build time by the `?code` import
   lib/site.ts               per-route title, description, canonical, social tags, JSON-LD
-  lib/markdown.ts           the Markdown twins, llms.txt and llms-full.txt, from the registry
+  lib/markdown.ts           the Markdown twins, llms.txt and llms-full.txt, from the Showcases
+  lib/registry.ts           origin, @effectcn namespace, pinned CLI, addCommand, Kit snapshot, componentDependencies
+  lib/manual.ts             the manual install steps the Manual tab and the Markdown twin share
   prerender.ts              server entry of the build: renders every route to HTML
   components/               Example (Preview/Code frame), CodeBlock (copy), Icon
+  components/Install.ts     a Showcase's CLI / Manual installation tabs
   pages/                    Home, ComponentPage, DocsPage
   styles/tokens.css         theme tokens (4 themes x light/dark)
   styles/themes.css         12 more themes
   styles/tailwind.css       imports Tailwind v4, maps tokens to colours, base layer
   styles/site.css           gallery chrome only (not for examples)
-  registry/<slug>/
-    index.ts                exports `entry: ComponentEntry`
+  showcase/<slug>/          the Showcase: a component's page on the site
+    index.ts                exports `showcase: Showcase`
     examples/<Name>.ts      one Html.component per example, shown verbatim under Code
-prerender/plugin.ts         after `vite build`: static HTML per route, sitemap, robots, llms files
+prerender/plugin.ts         after `vite build`: static HTML per route, sitemap, robots, llms files, /r
+prerender/registry.ts       the Registry items (base + one per Component file) and /r/registry.json
+scripts/test-registry.ts    `pnpm test:registry`: installs the built Registry into a fresh app with the CLI
+.github/workflows/ci.yml    CI: tsc, tests, build and test:registry
 test/smoke.test.ts          server-renders every example
 test/seo.test.ts            every route's head, structured data and <h1>
 ```
 
 Import aliases (package.json `imports`): `#ui/<slug>` and `#lib/<name>`, without
-the `.ts`. `src/ui/button.ts` + `src/registry/button/` are the reference. Copy
+the `.ts`. `src/ui/button.ts` + `src/showcase/button/` are the reference. Copy
 their shape.
 
 ## The ui file: `src/ui/<slug>.ts`
@@ -100,7 +111,7 @@ Tailwind rules:
   borders, `rounded-md`, 150ms transitions, popups `rounded-lg border
   bg-popover shadow-float` with a short fade + scale enter/exit.
 
-## Examples: `src/registry/<slug>/examples/<Name>.ts`
+## Examples: `src/showcase/<slug>/examples/<Name>.ts`
 
 One file per example, each exporting one `Html.component` with no props, whose
 name is unique in the whole app and starts with the kit component's name
@@ -119,10 +130,10 @@ invalid states, with icons or descriptions, orientation, controlled patterns,
 composition with another component, a realistic "in a form / in a card" use.
 Every example must actually work when clicked and with the keyboard.
 
-## The entry: `src/registry/<slug>/index.ts`
+## The Showcase: `src/showcase/<slug>/index.ts`
 
-Export `entry: ComponentEntry` (see `src/lib/registry.ts` and the button
-entry): `source` from `../../ui/<slug>.ts?code`, each example's `code` from
+Export `showcase: Showcase` (see `src/lib/showcase.ts` and the button
+Showcase): `source` from `../../ui/<slug>.ts?code`, each example's `code` from
 `./examples/<Name>.ts?code`, `description` (one sentence), `kind`, and the
 `parts`, `props`, `events` and `dataAttributes` tables from the kit's JSDoc
 (the ones a user needs, not every one). There is no `css` or `imports` field
@@ -132,7 +143,10 @@ any more, and no `.css` file in the folder: delete any you wrote.
 
 - effectcn is its own product: name no other component library in anything a
   visitor can see (page text, descriptions, example code and data, comments in
-  `src/ui`). People in examples are made up, with images from `/avatars/*.svg`.
+  `src/ui`). The one exception: docs may say effectcn is a registry for the
+  shadcn CLI and name that CLI (`shadcn add @effectcn/<name>`, see
+  `docs/adr/0001-shadcn-registry-no-own-cli.md`). People in examples are made
+  up, with images from `/avatars/*.svg`.
 
 - No accent side borders: never mark a selected, active or highlighted item
   with a coloured bar on one edge (`border-left`, `box-shadow: inset 2px 0 ...`,
@@ -152,7 +166,7 @@ any more, and no `.css` file in the folder: delete any you wrote.
 - `.class("a b")` takes tokens; `.attr(name, value | undefined)`;
   `.attrs({...})`; `.style({...})`; `.on("click", Message())`;
   `.on("input", ({ value }) => Message({ value }))`; `.value(model.text)`.
-- Only edit your own `src/ui/<slug>.ts` files and `src/registry/<slug>/`
+- Only edit your own `src/ui/<slug>.ts` files and `src/showcase/<slug>/`
   folders. If the shell (`src/lib`, `src/components`, `src/pages`,
   `src/styles`, `src/App.ts`) or `src/ui/button.ts`'s existing API needs a
   change, say so in your report instead.
@@ -163,7 +177,7 @@ The build renders every route on the server, so a page must render without a
 browser: `document`, `window` and `localStorage` only inside Commands, mounts
 and Subscriptions, never in `init`, `view` or at module top level. A new
 component gets its title, description, sitemap entry, Markdown twin and
-`llms.txt` line from its registry entry, so write `description` as one plain
+`llms.txt` line from its Showcase, so write `description` as one plain
 sentence that says what the component does.
 
 ## Checking
