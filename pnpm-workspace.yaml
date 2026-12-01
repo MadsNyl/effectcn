@@ -1,4 +1,4 @@
 allowBuilds:
-  msgpackr-extract: set this to true or false
+  msgpackr-extract: false
 minimumReleaseAgeExclude:
   - effect@4.1.6
