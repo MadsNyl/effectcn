@@ -4,7 +4,9 @@
 
 **Blocked by:** 04, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Live /r/registry.json and items validate against shadcn's schema
-- [ ] PR opened from MadsNyl's fork
+- [x] Live /r/registry.json and items validate against shadcn's schema
+- [x] PR opened from MadsNyl's fork
+
+PR: https://github.com/shadcn-ui/ui/pull/12920 (awaiting review by the shadcn team). Live /r/registry.json checked: 48 items, flat, no `content`.
