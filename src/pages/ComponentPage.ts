@@ -4,11 +4,13 @@ import { CodeBlock } from "../components/CodeBlock.ts"
 import { Example } from "../components/Example.ts"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "../components/Icon.ts"
+import { Install } from "../components/Install.ts"
 import { plainCode } from "../lib/code.ts"
 import { usageImport } from "../lib/markdown.ts"
+import { componentDependencies } from "../lib/registry.ts"
 import { type Showcase, findShowcase, showcases, sourceUrl } from "../lib/showcase.ts"
 import { plain, relatedEntries } from "../lib/site.ts"
-import { componentHref, docsHref } from "../routes.ts"
+import { componentHref } from "../routes.ts"
 
 const kindLabel: Record<Showcase["kind"], string> = {
   component: "Headless component",
@@ -87,32 +89,16 @@ export const ComponentPage = Html.component({
           slots: { preview: hero.render(h) }
         }),
         h.h2.id("installation").children("Installation"),
-        h.ol.class("steps").children(
-          h.li.children(
-            h.h3.children("Set up the project"),
-            h.p.children(
-              "Once per project: the packages, Tailwind CSS, the theme tokens and the ",
-              h.code.children("cn"),
-              " helper. Follow ",
-              h.a.attr("href", docsHref("installation")).children("Installation"),
-              "."
-            )
-          ),
-          h.li.children(
-            h.h3.children("Copy the component into your project"),
-            h.p.children(
-              "The kit owns behaviour, ARIA and data attributes. This file is the look, written with Tailwind classes, and it is yours to change."
-            ),
-            CodeBlock(h, {
-              key: "source",
-              props: { code: entry.source, title: `src/ui/${entry.slug}.ts`, collapsible: true }
-            })
-          ),
-          h.li.children(
-            h.h3.children("Import it"),
-            CodeBlock(h, { key: "usage", props: { code: usage } })
-          )
-        ),
+        Install(h, {
+          key: `install/${entry.slug}`,
+          props: {
+            slug: entry.slug,
+            source: entry.source,
+            requires: componentDependencies(entry.source.raw).components.map((slug) => [slug, findShowcase(slug)?.name ?? slug] as const)
+          }
+        }),
+        h.p.children("Then import it:"),
+        CodeBlock(h, { key: "usage", props: { code: usage } }),
         h.h2.id("usage").children("Usage"),
         hero && CodeBlock(h, {
           key: "usage-example",

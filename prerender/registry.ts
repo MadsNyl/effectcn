@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import postcss, { type ChildNode, type Container } from "postcss"
+import { componentDependencies } from "../src/lib/registry.ts"
 
 /**
  * The Registry: one shadcn registry item per Component file, plus `base`,
@@ -119,33 +120,11 @@ export const baseItem = async (root: string): Promise<RegistryItem> => {
   }
 }
 
-/** Packages the Installation guide pins, which no item may install: the CLI would re-pin them at its own version. */
-const pinned = new Set(["effect", "@effect/ui", "@effect/ui-kit"])
-
-/** The package a bare import specifier names: `@scope/name/sub` is `@scope/name`, `name/sub` is `name`. */
-const packageName = (specifier: string): string =>
-  specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/")
-
-/**
- * What a Component file needs besides itself: the Registry items its `#ui/*`
- * imports name, and the packages its bare imports name, less the pinned ones.
- */
-const imports = (content: string) => {
-  const specifiers = [...content.matchAll(/(?:\bfrom|^\s*import)\s*"([^"]+)"/gm)].map((match) => match[1]!)
-  const registryDependencies = new Set<string>()
-  const dependencies = new Set<string>()
-  for (const specifier of specifiers) {
-    const ui = /^#ui\/([\w-]+)$/.exec(specifier)?.[1]
-    if (ui !== undefined) registryDependencies.add(`@effectcn/${ui}`)
-    else if (!/^[#./]|^node:/.test(specifier) && !pinned.has(packageName(specifier))) dependencies.add(packageName(specifier))
-  }
-  return { registryDependencies: [...registryDependencies].sort(), dependencies: [...dependencies].sort() }
-}
-
 /** The item for `src/ui/<slug>.ts`, with its dependencies read from its imports. */
 export const componentItem = async (root: string, slug: string): Promise<RegistryItem> => {
   const content = await source(root, `ui/${slug}.ts`)
-  const { registryDependencies, dependencies } = imports(content)
+  const { components, packages: dependencies } = componentDependencies(content)
+  const registryDependencies = components.map((name) => `@effectcn/${name}`)
   return {
     $schema: schema,
     name: slug,

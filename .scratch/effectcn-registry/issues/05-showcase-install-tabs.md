@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every Showcase shows both tabs; switch and copy work by mouse and keyboard; prerendered HTML contains the command
-- [ ] date-picker's Manual tab links calendar and date-field
+- [x] Every Showcase shows both tabs; switch and copy work by mouse and keyboard; prerendered HTML contains the command
+- [x] date-picker's Manual tab links calendar and date-field

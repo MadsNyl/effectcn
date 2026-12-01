@@ -23,9 +23,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { shadcnVersion } from "../src/lib/registry.ts"
 
 /** The CLI version the docs pin. Moving it is a deliberate change: a release could start rewriting our files. */
-const shadcnVersion = "4.23.1"
 const repo = new URL("../", import.meta.url).pathname
 const dist = join(repo, "dist")
 const ours = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"))
