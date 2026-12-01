@@ -33,8 +33,18 @@ one; "alchemy-effect" was merged into it). `alchemy.run.ts` declares:
 cd infra
 pnpm install
 pnpm run plan      # shows what would change
-pnpm run deploy    # alchemy deploy --stage prod
+pnpm run deploy    # pnpm test:registry, then alchemy deploy --stage prod
 ```
+
+`deploy` first runs the parent's `pnpm test:registry` (also `pnpm run
+test:registry` here): it builds the site, installs every Registry item into a
+new project with the shadcn CLI and type-checks and builds that project. If an
+item no longer installs or type-checks, the deploy stops before Alchemy runs.
+It needs the parent's dependencies installed and the network. `plan` and
+`destroy` don't run it.
+
+CI (`.github/workflows/ci.yml`) runs typecheck, tests, build and
+`test:registry` on every push to `main` and every pull request.
 
 Without `EFFECTCN_DOMAIN` the site is served at its `*.up.railway.app`
 address, so the first deploy can happen before the domain exists.
