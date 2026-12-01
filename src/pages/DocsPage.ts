@@ -119,9 +119,11 @@ export const DocsPage = Html.component({
             h.li.children(
               h.h2.children("Turn on the compiler options"),
               h.p.children(
-                "Add both to ",
+                "Merge both into ",
+                h.code.children("compilerOptions"),
+                " in the template's ",
                 h.code.children("tsconfig.json"),
-                ". Without ",
+                ", keeping what is there. Without ",
                 h.code.children("exactOptionalPropertyTypes"),
                 ", mounting some components fails to type-check."
               ),
@@ -140,9 +142,9 @@ export const DocsPage = Html.component({
                 h.code.children("#ui/*"),
                 " and the helper through ",
                 h.code.children("#lib/*"),
-                ". Node, TypeScript and Vite all read the imports field of ",
+                ". Add the imports field to the template's ",
                 h.code.children("package.json"),
-                ", with no other config."
+                ", next to its other fields: Node, TypeScript and Vite all read it, with no other config."
               ),
               CodeBlock(h, { key: "package", props: { code: packageCode, title: "package.json" } })
             ),
