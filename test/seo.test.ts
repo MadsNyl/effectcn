@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
 import { prerender } from "../src/prerender.ts"
 
 /**
@@ -62,5 +63,42 @@ describe("prerender", () => {
       if (page.meta.markdown !== undefined) expect(site.llmsTxt).toContain(`${site.origin}${page.meta.markdown}`)
     }
     expect(site.llmsTxt.startsWith("# effectcn\n\n> ")).toBe(true)
+  })
+  it("gives every Markdown twin and llms.txt line the component's add command", () => {
+    for (const page of site.pages.filter((page) => page.path.startsWith("/components/"))) {
+      const slug = page.path.slice("/components/".length)
+      const command = `pnpm dlx shadcn@4.23.1 add @effectcn/${slug}`
+      expect(page.markdown, page.path).toContain(command)
+      expect(site.llmsTxt, page.path).toContain(command)
+    }
+    expect(site.llmsTxt).not.toContain("no command-line installer")
+  })
+})
+
+describe("docs", () => {
+  const page = (slug: string) => site.pages.find((page) => page.path === `/docs/${slug}`)!.html
+
+  it("says on the Introduction that effectcn is a registry for the shadcn CLI and the code is yours", () => {
+    const html = page("introduction")
+    expect(html).not.toContain("installed from a registry")
+    expect(html).not.toContain("no installer")
+    expect(html).toContain("registry for the shadcn CLI")
+    expect(html).toContain("you own")
+  })
+
+  it("installs Button with the CLI on the Installation page", () => {
+    const html = page("installation")
+    expect(html).toContain("components.json")
+    expect(html).toContain("base-nova")
+    expect(html).toContain("https://www.effectcn.com/r/{name}.json")
+    expect(html).toContain("pnpm dlx shadcn@4.23.1 add @effectcn/button")
+  })
+
+  it("pins in the guide the same Kit snapshot and effect this repo builds with", () => {
+    const ours = JSON.parse(readFileSync("package.json", "utf8"))
+    const create = readFileSync("snippets/create.sh", "utf8")
+    for (const name of ["effect", "@effect/ui", "@effect/ui-kit"]) {
+      expect(create).toContain(`${name}@${ours.dependencies[name]}`)
+    }
   })
 })

@@ -25,14 +25,14 @@ export const docs = [
     title: "Introduction",
     headTitle: "Introduction: what effectcn is",
     description:
-      "What effectcn is: a copy-the-code Tailwind CSS component library for Effect UI, built on the headless @effect/ui-kit. What it gives you and how it installs."
+      "What effectcn is: Tailwind CSS components for Effect UI, built on the headless @effect/ui-kit and installed with the shadcn CLI. What it gives you and how you own the code."
   },
   {
     slug: "installation",
     title: "Installation",
     headTitle: "Installation with Vite and Tailwind CSS",
     description:
-      "Set up an Effect UI app with Vite and Tailwind CSS, add the theme tokens and the cn helper, and copy your first effectcn component."
+      "Set up an Effect UI app with Vite and Tailwind CSS, point the shadcn CLI at the effectcn registry, and add your first component."
   },
   {
     slug: "theming",

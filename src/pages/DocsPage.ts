@@ -12,9 +12,11 @@ import { componentHref, componentsHref, docsHref } from "../routes.ts"
 import tailwindCode from "../styles/tailwind.css?code"
 import moreThemesCode from "../styles/themes.css?code"
 import tokensCode from "../styles/tokens.css?code"
-import buttonCode from "../ui/button.ts?code"
-import cnCode from "../lib/cn.ts?code"
+import { plainCode } from "../lib/code.ts"
+import { addCommand } from "../lib/registry.ts"
+import componentsCode from "../../snippets/components.json?code"
 import packageCode from "../../snippets/package.json?code"
+import tailwindStartCode from "../../snippets/tailwind.css?code"
 import viteCode from "../../snippets/vite.config.ts?code"
 import { buttonVariants } from "#ui/button"
 
@@ -37,7 +39,7 @@ export const DocsPage = Html.component({
           h.header.class("page-header").children(
             h.h1.children("Introduction"),
             h.p.class("lead").children(
-              "effectcn is every @effect/ui-kit component as a styled file you copy into your project: the code is the documentation."
+              "effectcn is every @effect/ui-kit component as a styled file you add to your project: the code is the documentation."
             )
           ),
           h.p.children(
@@ -58,7 +60,7 @@ export const DocsPage = Html.component({
           ),
           h.h2.id("what-is-effectcn").children("What is effectcn?"),
           h.p.children(
-            `effectcn is a copy-the-code component library for Effect UI. It has ${showcases.length} components, from Accordion to Virtual List, each written as one TypeScript file that styles a headless `,
+            `effectcn is a component library for Effect UI. It has ${showcases.length} components, from Accordion to Virtual List, each written as one TypeScript file that styles a headless `,
             h.code.children("@effect/ui-kit"),
             " component with Tailwind CSS classes."
           ),
@@ -70,13 +72,15 @@ export const DocsPage = Html.component({
             " for behaviour and accessibility, and Tailwind CSS v4 for the look. Colours, radius and shadows come from theme tokens, which are CSS custom properties."
           ),
           h.p.children(
-            "There is no installer and no package to depend on. You set a project up once by following ",
+            "effectcn is a registry for the shadcn CLI. You set a project up once by following ",
             h.a.attr("href", docsHref("installation")).children("Installation"),
-            ", then copy a component's file from its page into ",
+            ", then add a component with ",
+            h.code.children("shadcn add @effectcn/<name>"),
+            ". The CLI writes the component's file into ",
             h.code.children("src/ui/"),
-            " and change it as you like. Every ",
+            ", and from then on you own the code and change it as you like. Every ",
             h.a.attr("href", componentsHref).children("component page"),
-            " shows live examples, the code each one runs, the file to copy and the component's parts, props, events and data attributes."
+            " shows live examples, the code each one runs, the file and the command that installs it, and the component's parts, props, events and data attributes."
           ),
           h.h2.children("What this is"),
           h.ul.class("list").children(
@@ -86,7 +90,7 @@ export const DocsPage = Html.component({
           ),
           h.h2.children("What this is not"),
           h.p.children(
-            "It is not a package. Nothing here is installed from a registry: you copy a component file into your project and own it from then on."
+            "It is not a package you depend on. The CLI copies the source into your project and leaves it there: there is nothing to upgrade, and the files are yours to read and change. You can also copy a file by hand from its page."
           ),
           h.div.class("hero-actions").children(
             h.a.class(buttonVariants()).attr("href", docsHref("installation")).children("Installation"),
@@ -97,12 +101,16 @@ export const DocsPage = Html.component({
         return h.article.class("page").children(
           h.header.class("page-header").children(
             h.h1.children("Installation"),
-            h.p.class("lead").children("Start an Effect UI app with Tailwind CSS and add your first component by hand.")
+            h.p.class("lead").children("Start an Effect UI app with Tailwind CSS and add your first component with the shadcn CLI.")
           ),
           h.ol.class("steps").children(
             h.li.children(
               h.h2.children("Create the app"),
-              h.p.children("Effect UI is in public preview and isn't on npm yet, so the packages install from snapshot builds."),
+              h.p.children(
+                "Effect UI is in public preview and isn't on npm yet, so the packages install from snapshot builds. The template's ",
+                h.code.children("src"),
+                " folder goes: the steps below write a new one."
+              ),
               CodeBlock(h, { key: "create", props: { code: createCode } })
             ),
             h.li.children(
@@ -118,39 +126,56 @@ export const DocsPage = Html.component({
             ),
             h.li.children(
               h.h2.children("Add Tailwind CSS"),
-              h.p.children("The components are styled with Tailwind classes. Add its Vite plugin."),
-              CodeBlock(h, { key: "vite", props: { code: viteCode, title: "vite.config.ts" } })
+              h.p.children("The components are styled with Tailwind classes. Add its Vite plugin, and a stylesheet that imports it."),
+              CodeBlock(h, { key: "vite", props: { code: viteCode, title: "vite.config.ts" } }),
+              CodeBlock(h, { key: "tailwind", props: { code: tailwindStartCode, title: "src/styles/tailwind.css" } })
             ),
             h.li.children(
-              h.h2.children("Add the theme"),
-              h.p.children(
-                "Two files: the tokens, and the stylesheet that imports Tailwind and maps the tokens to its colours. See ",
-                h.a.attr("href", docsHref("theming")).children("Theming"),
-                " for the themes."
-              ),
-              CodeBlock(h, { key: "tokens", props: { code: tokensCode, title: "src/styles/tokens.css", collapsible: true } }),
-              CodeBlock(h, { key: "tailwind", props: { code: tailwindCode, title: "src/styles/tailwind.css", collapsible: true } })
-            ),
-            h.li.children(
-              h.h2.children("Add the import aliases and the cn helper"),
+              h.h2.children("Add the import aliases"),
               h.p.children(
                 "Components import each other through ",
                 h.code.children("#ui/*"),
                 " and the helper through ",
                 h.code.children("#lib/*"),
-                ". Node, TypeScript and Vite all read the imports field, with no other config."
+                ". Node, TypeScript and Vite all read the imports field of ",
+                h.code.children("package.json"),
+                ", with no other config."
               ),
-              CodeBlock(h, { key: "package", props: { code: packageCode, title: "package.json" } }),
-              CodeBlock(h, { key: "cn", props: { code: cnCode, title: "src/lib/cn.ts" } })
+              CodeBlock(h, { key: "package", props: { code: packageCode, title: "package.json" } })
             ),
             h.li.children(
-              h.h2.children("Copy a component"),
+              h.h2.children("Point the CLI at effectcn"),
               h.p.children(
-                "Each component page has its file under Installation. This is ",
-                h.a.attr("href", componentHref("button")).children("Button"),
-                "."
+                "The shadcn CLI reads ",
+                h.code.children("components.json"),
+                ". The aliases keep the ",
+                h.code.children("#ui"),
+                " and ",
+                h.code.children("#lib"),
+                " imports as they are, and the ",
+                h.code.children("@effectcn"),
+                " registry is where the components come from. The style is required but doesn't matter: every style gets the same look."
               ),
-              CodeBlock(h, { key: "button", props: { code: buttonCode, title: "src/ui/button.ts", collapsible: true } })
+              CodeBlock(h, { key: "components", props: { code: componentsCode, title: "components.json" } })
+            ),
+            h.li.children(
+              h.h2.children("Add a component"),
+              h.p.children(
+                "Add ",
+                h.a.attr("href", componentHref("button")).children("Button"),
+                ". The first component also brings the base: the ",
+                h.code.children("cn"),
+                " helper in ",
+                h.code.children("src/lib/cn.ts"),
+                ", the theme tokens and themes beside ",
+                h.code.children("src/styles/tailwind.css"),
+                ", and their mapping to Tailwind colours. See ",
+                h.a.attr("href", docsHref("theming")).children("Theming"),
+                ". Always write the ",
+                h.code.children("@effectcn/"),
+                " prefix: a bare name installs from another registry."
+              ),
+              CodeBlock(h, { key: "add", props: { code: plainCode(addCommand("pnpm", "button")) } })
             ),
             h.li.children(
               h.h2.children("Write a component"),

@@ -16,9 +16,9 @@ const runner: Record<PackageManager, string> = {
   bun: "bunx --bun"
 }
 
-/** The command that installs Registry item `name`, always namespaced: a bare name would install a React component. */
-export const addCommand = (manager: PackageManager, name: string): string =>
-  `${runner[manager]} shadcn@${shadcnVersion} add @effectcn/${name}`
+/** The command that installs Registry items, always namespaced: a bare name would install a React component. */
+export const addCommand = (manager: PackageManager, ...names: ReadonlyArray<string>): string =>
+  `${runner[manager]} shadcn@${shadcnVersion} add ${names.map((name) => `@effectcn/${name}`).join(" ")}`
 
 /** Packages the Installation guide pins, which no item may install: the CLI would re-pin them at its own version. */
 const pinned = new Set(["effect", "@effect/ui", "@effect/ui-kit"])
