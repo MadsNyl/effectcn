@@ -1,7 +1,7 @@
 import { Head } from "@effect/ui"
 import { HtmlHead } from "@effect/ui/html"
 import { type AppRoute, componentHref, componentsHref, docsHref, homeHref } from "../routes.ts"
-import { type ComponentEntry, findEntry, registry } from "./registry.ts"
+import { type Showcase, findShowcase, showcases } from "./showcase.ts"
 
 /**
  * What search engines and answer engines read about each page: the title,
@@ -48,7 +48,7 @@ export const absoluteUrl = (path: string): string => `${site.origin}${path === "
 /** Text with the `backticks` of inline code removed, for places that take plain text. */
 export const plain = (text: string): string => text.replaceAll("`", "")
 
-const kindNoun: Record<ComponentEntry["kind"], string> = {
+const kindNoun: Record<Showcase["kind"], string> = {
   component: "component",
   "view-function": "component",
   module: "module"
@@ -56,26 +56,26 @@ const kindNoun: Record<ComponentEntry["kind"], string> = {
 
 /** The site in one sentence, short enough for a search result. */
 export const siteDescription = (): string =>
-  `${registry.length} copy-the-code Tailwind CSS components for Effect UI, built on @effect/ui-kit. Live examples and 16 themes.`
+  `${showcases.length} copy-the-code Tailwind CSS components for Effect UI, built on @effect/ui-kit. Live examples and 16 themes.`
 
 /** The kit's name in words: `AlertDialog` is "Alert Dialog", `OTPField` is "OTP Field". */
-export const spacedName = (entry: ComponentEntry): string =>
+export const spacedName = (entry: Showcase): string =>
   entry.name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
 
-export const componentTitle = (entry: ComponentEntry): string =>
+export const componentTitle = (entry: Showcase): string =>
   `${spacedName(entry)} ${kindNoun[entry.kind]} for Effect UI and Tailwind CSS`
 
-export const componentDescription = (entry: ComponentEntry): string =>
+export const componentDescription = (entry: Showcase): string =>
   `${plain(entry.description)} A copy-the-code Tailwind CSS ${kindNoun[entry.kind]} for Effect UI, with ${entry.examples.length} live examples.`
 
 /** The other components this page's file and examples import, in name order. */
-export const relatedEntries = (entry: ComponentEntry): ReadonlyArray<ComponentEntry> => {
+export const relatedEntries = (entry: Showcase): ReadonlyArray<Showcase> => {
   const slugs = new Set<string>()
   for (const code of [entry.source, ...entry.examples.map((example) => example.code)]) {
     for (const match of code.raw.matchAll(/from "#ui\/([a-z-]+)"/g)) slugs.add(match[1]!)
   }
   slugs.delete(entry.slug)
-  return registry.filter((other) => slugs.has(other.slug))
+  return showcases.filter((other) => slugs.has(other.slug))
 }
 
 export interface PageMeta {
@@ -106,13 +106,13 @@ export const pageMeta = (route: AppRoute): PageMeta => {
     case "Components":
       return {
         title: `Effect UI components with Tailwind CSS · ${site.name}`,
-        description: `All ${registry.length} effectcn components for Effect UI, from Accordion to Virtual List, each with live examples, the Tailwind CSS source to copy and an API reference.`,
+        description: `All ${showcases.length} effectcn components for Effect UI, from Accordion to Virtual List, each with live examples, the Tailwind CSS source to copy and an API reference.`,
         path: componentsHref,
         kind: "index",
         breadcrumbs: [[site.name, homeHref], ["Components", componentsHref]]
       }
     case "Component": {
-      const entry = findEntry(route.params.slug)
+      const entry = findShowcase(route.params.slug)
       if (entry === undefined) return notFound
       const path = componentHref(entry.slug)
       return {
@@ -205,8 +205,8 @@ const structuredData = (route: AppRoute, meta: PageMeta): ReadonlyArray<object> 
           isPartOf: { "@id": websiteId },
           mainEntity: {
             "@type": "ItemList",
-            numberOfItems: registry.length,
-            itemListElement: registry.map((entry, index) => ({
+            numberOfItems: showcases.length,
+            itemListElement: showcases.map((entry, index) => ({
               "@type": "ListItem",
               position: index + 1,
               name: entry.name,
@@ -219,7 +219,7 @@ const structuredData = (route: AppRoute, meta: PageMeta): ReadonlyArray<object> 
       ]
     case "component":
     case "doc": {
-      const entry = route._tag === "Component" ? findEntry(route.params.slug) : undefined
+      const entry = route._tag === "Component" ? findShowcase(route.params.slug) : undefined
       return [
         {
           "@type": "TechArticle",

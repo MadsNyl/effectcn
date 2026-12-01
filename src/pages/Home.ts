@@ -1,7 +1,7 @@
 import type { Html } from "@effect/ui/html"
 import { buttonVariants } from "#ui/button"
 import { Icon } from "../components/Icon.ts"
-import { findEntry, registry } from "../lib/registry.ts"
+import { findShowcase, showcases } from "../lib/showcase.ts"
 import { componentHref, componentsHref, docsHref } from "../routes.ts"
 
 /**
@@ -41,7 +41,7 @@ export const Home = <M>(h: Html.H<M>) =>
         .children(h.span.class("hero-pill-dot"), "Effect UI is in public preview", Icon(h, "arrowRight")),
       h.h1.children("The foundation for your Effect design system"),
       h.p.class("lead").children(
-        `All ${registry.length} headless components of @effect/ui-kit, styled with Tailwind CSS. `,
+        `All ${showcases.length} headless components of @effect/ui-kit, styled with Tailwind CSS. `,
         "Open the code, copy it, and make it yours."
       ),
       h.div.class("hero-actions").children(
@@ -51,7 +51,7 @@ export const Home = <M>(h: Html.H<M>) =>
     ),
     h.section.class("bento").children(
       ...bento.flatMap((tile) => {
-        const entry = findEntry(tile.slug)
+        const entry = findShowcase(tile.slug)
         const example = entry?.examples.find((item) => item.id === tile.example) ?? entry?.examples[0]
         return entry && example
           ? [
@@ -69,7 +69,7 @@ export const Home = <M>(h: Html.H<M>) =>
     h.section.class("home-section").children(
       h.h2.children("Components"),
       h.p.class("muted").children("Every component the kit ships, each with variants and the code behind them."),
-      h.div.class("card-grid").children(...registry.map((entry) => ComponentCard(h, entry)))
+      h.div.class("card-grid").children(...showcases.map((entry) => ComponentCard(h, entry)))
     )
   )
 
@@ -78,8 +78,8 @@ export const ComponentsIndex = <M>(h: Html.H<M>) =>
     h.header.class("page-header").children(
       h.h1.children("Components"),
       h.p.class("lead").children(
-        `The ${registry.length} components of @effect/ui-kit. Each page has live examples, the code they run and the styles to copy.`
+        `The ${showcases.length} components of @effect/ui-kit. Each page has live examples, the code they run and the styles to copy.`
       )
     ),
-    h.div.class("card-grid").children(...registry.map((entry) => ComponentCard(h, entry)))
+    h.div.class("card-grid").children(...showcases.map((entry) => ComponentCard(h, entry)))
   )

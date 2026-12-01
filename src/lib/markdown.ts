@@ -1,12 +1,12 @@
 import { componentHref, componentsHref, docsHref } from "../routes.ts"
 import type { Code } from "./code.ts"
-import { type ComponentEntry, registry } from "./registry.ts"
+import { type Showcase, showcases } from "./showcase.ts"
 import { absoluteUrl, docs, plain, relatedEntries, site } from "./site.ts"
 
 /**
  * The site as Markdown, for language models and anything else that reads
  * text: a twin of every component page, `/llms.txt` and `/llms-full.txt`.
- * All of it is written from the registry at build time.
+ * All of it is written from the Showcases at build time.
  */
 
 /** The names a ui file exports, read from its source. */
@@ -14,7 +14,7 @@ export const exportedNames = (source: string): ReadonlyArray<string> =>
   [...source.matchAll(/^export const (\w+)/gm)].map((match) => match[1]!)
 
 /** The import line a consumer writes for a component's file. */
-export const usageImport = (entry: ComponentEntry): string =>
+export const usageImport = (entry: Showcase): string =>
   `import { ${exportedNames(entry.source.raw).join(", ")} } from "#ui/${entry.slug}"`
 
 /** A fenced code block, with a fence longer than any run of backticks inside. */
@@ -37,7 +37,7 @@ const table = (head: ReadonlyArray<string>, rows: ReadonlyArray<ReadonlyArray<st
     )
   ].join("\n")
 
-const kindLabel: Record<ComponentEntry["kind"], string> = {
+const kindLabel: Record<Showcase["kind"], string> = {
   component: "Headless component with parts",
   "view-function": "View function",
   module: "Module"
@@ -47,7 +47,7 @@ const kindLabel: Record<ComponentEntry["kind"], string> = {
  * One component page as Markdown. `level` is the heading level of its title,
  * so the page can stand alone or sit inside a longer document.
  */
-export const componentMarkdown = (entry: ComponentEntry, level = 1): string => {
+export const componentMarkdown = (entry: Showcase, level = 1): string => {
   const h = (depth: number, text: string): string => `${"#".repeat(level + depth)} ${text}`
   const [hero, ...examples] = entry.examples
   const related = relatedEntries(entry)
@@ -90,7 +90,7 @@ export const componentMarkdown = (entry: ComponentEntry, level = 1): string => {
 }
 
 const summary = (): string =>
-  `effectcn is a copy-the-code component library for Effect UI: ${registry.length} components built on the headless @effect/ui-kit and styled with Tailwind CSS, with live examples, themes and manual install steps. It is not a package: you copy one file per component into \`src/ui/\` and own it from then on.`
+  `effectcn is a copy-the-code component library for Effect UI: ${showcases.length} components built on the headless @effect/ui-kit and styled with Tailwind CSS, with live examples, themes and manual install steps. It is not a package: you copy one file per component into \`src/ui/\` and own it from then on.`
 
 /** `/llms.txt`, in the llmstxt.org format: a title, a summary and sections of links. */
 export const llmsTxt = (): string =>
@@ -110,7 +110,7 @@ export const llmsTxt = (): string =>
     "## Docs",
     docs.map((doc) => `- [${doc.title}](${absoluteUrl(`${docsHref(doc.slug)}.md`)}): ${doc.description}`).join("\n"),
     "## Components",
-    registry.map((entry) =>
+    showcases.map((entry) =>
       `- [${entry.name}](${absoluteUrl(`${componentHref(entry.slug)}.md`)}): ${plain(entry.description)}`
     ).join("\n"),
     "## Optional",
@@ -126,11 +126,11 @@ export const llmsFullTxt = (docPages: ReadonlyArray<{ readonly markdown: string 
   [
     `# ${site.name}`,
     `> ${summary()}`,
-    `Source: ${absoluteUrl("/")}. This file holds the docs and all ${registry.length} components: each one's description, install steps, the full source of its file and the code of every example.`,
+    `Source: ${absoluteUrl("/")}. This file holds the docs and all ${showcases.length} components: each one's description, install steps, the full source of its file and the code of every example.`,
     "# Docs",
     ...docPages.map((page) => demote(page.markdown).trimEnd()),
     "# Components",
-    ...registry.map((entry) => componentMarkdown(entry, 2).trimEnd())
+    ...showcases.map((entry) => componentMarkdown(entry, 2).trimEnd())
   ].join("\n\n") + "\n"
 
 /** Pushes every heading one level down, leaving fenced code alone. */
