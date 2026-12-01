@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] NavigationLinks page with ≥4 examples; NavigationMenu examples open panels by mouse and keyboard
-- [ ] tsc and the smoke tests for both slugs pass
+- [x] NavigationLinks page with ≥4 examples; NavigationMenu examples open panels by mouse and keyboard
+- [x] tsc and the smoke tests for both slugs pass
