@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>effectcn social image</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 72px 80px 64px;
+        background: #0c0c0d;
+        color: #f4f4f5;
+        font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .brand { display: flex; align-items: center; gap: 20px; font-size: 40px; font-weight: 650; letter-spacing: -0.03em; }
+      .brand svg { width: 60px; height: 60px; }
+      .brand span { color: #9a9aa2; }
+      h1 { max-width: 900px; font-size: 84px; line-height: 1.04; font-weight: 650; letter-spacing: -0.045em; }
+      p { margin-top: 28px; max-width: 880px; font-size: 32px; line-height: 1.35; color: #9a9aa2; letter-spacing: -0.01em; }
+      footer { display: flex; align-items: center; justify-content: space-between; font-size: 24px; color: #9a9aa2; }
+      .chips { display: flex; gap: 12px; }
+      .chip { padding: 8px 16px; border: 1px solid #303035; border-radius: 8px; color: #f4f4f5; font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 20px; }
+      .grid {
+        position: absolute; inset: 0; z-index: -1;
+        background-image: linear-gradient(#18181b 1px, transparent 1px), linear-gradient(90deg, #18181b 1px, transparent 1px);
+        background-size: 60px 60px; background-position: 20px 15px;
+        mask-image: radial-gradient(ellipse 70% 80% at 85% 30%, #000 0%, transparent 70%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 4.5 28 11 16 17.5 4 11Z" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.8" />
+        <path d="M4.5 16.2 16 22.4l11.5-6.2" stroke="#8b9fe8" stroke-width="2.6" />
+        <path d="M4.5 21.3 16 27.5l11.5-6.2" stroke="#f4f4f5" stroke-width="2.6" />
+      </svg>
+      <div>effect<span>cn</span></div>
+    </div>
+    <div>
+      <h1>Tailwind CSS components for Effect UI</h1>
+      <p>Copy-the-code components built on the headless @effect/ui-kit. One file each, yours to change.</p>
+    </div>
+    <footer>
+      <div class="chips">
+        <div class="chip">@effect/ui</div>
+        <div class="chip">@effect/ui-kit</div>
+        <div class="chip">tailwindcss</div>
+      </div>
+      <div>www.effectcn.com</div>
+    </footer>
+  </body>
+</html>

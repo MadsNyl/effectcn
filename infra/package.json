@@ -1,0 +1,22 @@
+{
+  "name": "effect-ui-gallery-infra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "alchemy plan --stage prod",
+    "deploy": "alchemy deploy --stage prod",
+    "destroy": "alchemy destroy --stage prod",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@alchemy.run/railway": "2.0.0-beta.87",
+    "@effect/platform-node": "^4.1.5",
+    "alchemy": "2.0.0-beta.87",
+    "effect": "^4.1.6"
+  },
+  "devDependencies": {
+    "@alchemy.run/frontend-frameworks": "2.0.0-beta.87",
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2"
+  }
+}

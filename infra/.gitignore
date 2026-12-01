@@ -1,0 +1,5 @@
+.env
+.env.*
+!.env.example
+.alchemy
+node_modules

@@ -1,0 +1,15 @@
+{
+  "name": "effectcn",
+  "short_name": "effectcn",
+  "description": "Tailwind CSS components for Effect UI, built on the headless @effect/ui-kit. Copy the code and make it yours.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#18181a",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

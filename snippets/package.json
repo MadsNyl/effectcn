@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "#ui/*": "./src/ui/*.ts",
+    "#lib/*": "./src/lib/*.ts"
+  }
+}

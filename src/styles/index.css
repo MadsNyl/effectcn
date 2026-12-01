@@ -1,0 +1,3 @@
+@import "./tailwind.css";
+/* The gallery's own chrome sits below the utilities, so a class on an example always wins. */
+@import "./site.css" layer(components);

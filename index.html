@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The title, description, canonical URL, social tags and structured data
+         come from the app's `head` (src/lib/site.ts). The build writes them
+         into each prerendered page in place of this title. -->
+    <title>effectcn</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      try {
+        const root = document.documentElement
+        root.dataset.theme = localStorage.getItem("gallery:theme") ?? "effect"
+        root.dataset.mode = localStorage.getItem("gallery:mode") ??
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        if (root.dataset.mode === "dark") {
+          document.querySelector('meta[name="theme-color"]').content = "#0c0c0d"
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
