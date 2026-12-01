@@ -8,11 +8,14 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:registry": "pnpm build && node scripts/test-registry.ts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "ajv": "^8.20.0",
     "happy-dom": "^21.0.4",
+    "postcss": "^8.5.34",
     "shiki": "^4.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",

@@ -1,0 +1,177 @@
+/**
+ * Installs the built Registry into a new project with the shadcn CLI, as a
+ * user would, and checks the result. Run it with `pnpm test:registry`, which
+ * builds first.
+ *
+ * 1. Sets up a Vite app in a temporary folder the way the Installation guide
+ *    does: the Kit snapshot this repo pins, the compiler options, the Tailwind
+ *    plugin, the `imports` field and a `components.json` whose `@effectcn`
+ *    registry is `dist/r`, served on localhost.
+ * 2. Runs `shadcn add @effectcn/<item>` for each item, twice.
+ * 3. Checks every installed file is byte-identical to its source, that
+ *    `tailwind.css` has one `@custom-variant dark` line, that the Kit snapshot
+ *    is unchanged, and that the app type-checks and builds.
+ *
+ * It needs the network (create-vite, the packages, the CLI). The folder is
+ * removed when every check passes and kept, with its path printed, when one
+ * fails.
+ */
+import { spawn } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+/** The CLI version the docs pin. Moving it is a deliberate change: a release could start rewriting our files. */
+const shadcnVersion = "4.23.1"
+/** The items to install. Their Registry dependencies come with them. */
+const install = ["button"]
+
+const repo = new URL("../", import.meta.url).pathname
+const dist = join(repo, "dist")
+const ours = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"))
+
+interface Item {
+  readonly name: string
+  readonly registryDependencies?: ReadonlyArray<string>
+  readonly files: ReadonlyArray<{ readonly path: string; readonly type: string; readonly target?: string }>
+}
+const readItem = (name: string): Item => JSON.parse(readFileSync(join(dist, "r", `${name}.json`), "utf8"))
+
+if (!existsSync(join(dist, "r"))) throw new Error("test:registry: no dist/r. Run `pnpm build` first.")
+
+/** Runs a command, printing its output. Asynchronous, so the server below keeps answering the CLI meanwhile. */
+const run = (cwd: string, command: string, args: ReadonlyArray<string>): Promise<void> => {
+  console.log(`$ ${command} ${args.join(" ")}`)
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, env: { ...process.env, CI: "1" }, stdio: ["ignore", "inherit", "inherit"] })
+    child.on("error", reject)
+    child.on("exit", (code) => code === 0 ? resolve() : reject(new Error(`${command} ${args.join(" ")} exited with ${code}`)))
+  })
+}
+
+// dist/r on localhost, as the site serves it.
+const server = createServer((request, response) => {
+  const name = /^\/r\/([a-z0-9-]+\.json)$/.exec(request.url ?? "")?.[1]
+  const file = name === undefined ? undefined : join(dist, "r", name)
+  if (file === undefined || !existsSync(file)) {
+    response.statusCode = 404
+    response.end()
+    return
+  }
+  response.setHeader("content-type", "application/json")
+  response.end(readFileSync(file))
+})
+await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+const address = server.address()
+const port = typeof address === "object" && address !== null ? address.port : 0
+
+const folder = mkdtempSync(join(tmpdir(), "effectcn-registry-"))
+const app = join(folder, "my-app")
+const failures: Array<string> = []
+const check = (ok: boolean, what: string): void => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`)
+  if (!ok) failures.push(what)
+}
+
+try {
+  // The Installation guide.
+  await run(folder, "pnpm", ["create", "vite", "my-app", "--template", "vanilla-ts", "--no-interactive"])
+  await run(app, "pnpm", [
+    "add",
+    `effect@${ours.dependencies.effect}`,
+    `@effect/ui@${ours.dependencies["@effect/ui"]}`,
+    `@effect/ui-kit@${ours.dependencies["@effect/ui-kit"]}`
+  ])
+  await run(app, "pnpm", ["add", "-D", "tailwindcss", "@tailwindcss/vite"])
+
+  const tsconfig = join(app, "tsconfig.json")
+  writeFileSync(
+    tsconfig,
+    readFileSync(tsconfig, "utf8").replace(
+      /"compilerOptions": \{/,
+      `"compilerOptions": {\n    "strict": true,\n    "exactOptionalPropertyTypes": true,`
+    )
+  )
+  const packageJson = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
+  writeFileSync(join(app, "package.json"), `${JSON.stringify({ ...packageJson, imports: ours.imports }, null, 2)}\n`)
+  writeFileSync(join(app, "vite.config.ts"), readFileSync(join(repo, "snippets/vite.config.ts")))
+  rmSync(join(app, "src"), { recursive: true })
+  await mkdirSync(join(app, "src/styles"), { recursive: true })
+  writeFileSync(join(app, "src/styles/tailwind.css"), `@import "tailwindcss";\n`)
+  writeFileSync(join(app, "src/main.ts"), readFileSync(join(repo, "snippets/main.ts")))
+  writeFileSync(join(app, "src/Counter.ts"), readFileSync(join(repo, "snippets/Counter.ts")))
+  writeFileSync(
+    join(app, "components.json"),
+    `${
+      JSON.stringify(
+        {
+          style: "base-nova",
+          tailwind: { css: "src/styles/tailwind.css", baseColor: "neutral" },
+          aliases: { components: "#ui", ui: "#ui", lib: "#lib", utils: "#lib/cn" },
+          registries: { "@effectcn": `http://localhost:${port}/r/{name}.json` }
+        },
+        null,
+        2
+      )
+    }\n`
+  )
+
+  // Install, then again: the second run must change nothing.
+  const add = ["dlx", `shadcn@${shadcnVersion}`, "add", ...install.map((name) => `@effectcn/${name}`), "-y"]
+  await run(app, "pnpm", add)
+  const tailwindCss = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
+  await run(app, "pnpm", add)
+
+  // Every file of every item that came with the install.
+  const installed = new Set<string>()
+  const visit = (name: string): void => {
+    if (installed.has(name)) return
+    installed.add(name)
+    const item = readItem(name)
+    for (const dependency of item.registryDependencies ?? []) visit(dependency.replace(/^@effectcn\//, ""))
+    for (const file of item.files) {
+      const target = file.target ?? join("src", file.path)
+      const path = join(app, target)
+      check(
+        existsSync(path) && readFileSync(path).equals(readFileSync(join(repo, "src", file.path))),
+        `${name}: ${target} is byte-identical to src/${file.path}`
+      )
+    }
+  }
+  for (const name of install) visit(name)
+
+  const css = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
+  check(css.split("@custom-variant dark").length - 1 === 1, "tailwind.css has one @custom-variant dark line")
+  check(css === tailwindCss, "installing again leaves tailwind.css as it was")
+
+  const installedPackage = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
+  for (const kit of ["effect", "@effect/ui", "@effect/ui-kit"]) {
+    check(installedPackage.dependencies[kit] === ours.dependencies[kit], `${kit} is still ${ours.dependencies[kit]}`)
+  }
+  check(installedPackage.dependencies["tailwind-merge"] !== undefined, "tailwind-merge is installed")
+
+  try {
+    await run(app, "pnpm", ["exec", "tsc"])
+    check(true, "tsc passes")
+  } catch {
+    check(false, "tsc passes")
+  }
+  try {
+    await run(app, "pnpm", ["exec", "vite", "build"])
+    check(true, "vite build passes")
+  } catch {
+    check(false, "vite build passes")
+  }
+} catch (error) {
+  failures.push(String(error))
+} finally {
+  server.close()
+}
+
+if (failures.length > 0) {
+  console.error(`\ntest:registry: ${failures.length} failed. The project is in ${app}`)
+  process.exit(1)
+}
+rmSync(folder, { recursive: true })
+console.log(`\ntest:registry: ${[...install].join(", ")} installed and checked`)

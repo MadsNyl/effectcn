@@ -4,8 +4,8 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `pnpm build` emits /r/base.json and /r/button.json
-- [ ] Schema test passes in `pnpm test`
-- [ ] `pnpm test:registry` passes from a clean machine state (network allowed)
+- [x] `pnpm build` emits /r/base.json and /r/button.json
+- [x] Schema test passes in `pnpm test`
+- [x] `pnpm test:registry` passes from a clean machine state (network allowed)
