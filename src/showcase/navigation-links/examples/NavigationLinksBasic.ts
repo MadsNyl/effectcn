@@ -31,7 +31,6 @@ export const NavigationLinksBasic = Html.component({
           NavigationLinksList(h, navigationLinks).children(
             pages.map((page) =>
               NavigationLinksItem(h, navigationLinks, { key: page.path }).children(
-                // In an app the current page comes from the route, and the click is the router's.
                 NavigationLinksLink(h, navigationLinks, { href: page.path, active: page.path === model.path })
                   .on("click", NavigationLinksBasicMessage.ClickedLink({ path: page.path }), { preventDefault: "always" })
                   .children(page.label)

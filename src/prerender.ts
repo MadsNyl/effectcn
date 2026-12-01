@@ -67,11 +67,11 @@ export const prerender = async (): Promise<{
   for (const doc of docs) {
     pages.push(await render(docsHref(doc.slug), { sources: ["src/pages/DocsPage.ts", "snippets", "src/styles", "src/lib/cn.ts"] }))
   }
-  for (const entry of showcases) {
+  for (const showcase of showcases) {
     pages.push(
-      await render(componentHref(entry.slug), {
-        markdown: componentMarkdown(entry),
-        sources: [`src/ui/${entry.slug}.ts`, `src/showcase/${entry.slug}`, "src/pages/ComponentPage.ts"]
+      await render(componentHref(showcase.slug), {
+        markdown: componentMarkdown(showcase),
+        sources: [`src/ui/${showcase.slug}.ts`, `src/showcase/${showcase.slug}`, "src/pages/ComponentPage.ts"]
       })
     )
   }

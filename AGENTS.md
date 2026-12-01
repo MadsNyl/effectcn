@@ -1,9 +1,10 @@
 # effectcn
 
-A copy-the-code component library for `@effect/ui-kit`: every kit component gets a
-copyable **Tailwind CSS code component** (`src/ui/<slug>.ts`) and a page with
-live examples in several variants, the code each example runs (Preview / Code
-tabs with copy), and manual installation steps. No backend.
+A component registry for `@effect/ui-kit`: every kit component gets a
+**Tailwind CSS code component** (`src/ui/<slug>.ts`) that people install with
+the shadcn CLI and then own, and a page with live examples in several
+variants, the code each example runs (Preview / Code tabs with copy), and
+CLI and manual installation steps. No backend.
 
 Words (see `GLOSSARY.md`): a component's page is its **Showcase**
 (`src/showcase/<slug>/`); the **Registry** is the install index the shadcn CLI
@@ -26,8 +27,11 @@ src/
   lib/code.ts               Code: source highlighted at build time by the `?code` import
   lib/site.ts               per-route title, description, canonical, social tags, JSON-LD
   lib/markdown.ts           the Markdown twins, llms.txt and llms-full.txt, from the Showcases
+  lib/registry.ts           origin, @effectcn namespace, pinned CLI, addCommand, Kit snapshot, componentDependencies
+  lib/manual.ts             the manual install steps the Manual tab and the Markdown twin share
   prerender.ts              server entry of the build: renders every route to HTML
   components/               Example (Preview/Code frame), CodeBlock (copy), Icon
+  components/Install.ts     a Showcase's CLI / Manual installation tabs
   pages/                    Home, ComponentPage, DocsPage
   styles/tokens.css         theme tokens (4 themes x light/dark)
   styles/themes.css         12 more themes
@@ -36,7 +40,10 @@ src/
   showcase/<slug>/          the Showcase: a component's page on the site
     index.ts                exports `showcase: Showcase`
     examples/<Name>.ts      one Html.component per example, shown verbatim under Code
-prerender/plugin.ts         after `vite build`: static HTML per route, sitemap, robots, llms files
+prerender/plugin.ts         after `vite build`: static HTML per route, sitemap, robots, llms files, /r
+prerender/registry.ts       the Registry items (base + one per Component file) and /r/registry.json
+scripts/test-registry.ts    `pnpm test:registry`: installs the built Registry into a fresh app with the CLI
+.github/workflows/ci.yml    CI: tsc, tests, build and test:registry
 test/smoke.test.ts          server-renders every example
 test/seo.test.ts            every route's head, structured data and <h1>
 ```

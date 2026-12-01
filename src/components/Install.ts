@@ -1,9 +1,11 @@
 import { UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
-import { Code, plainCode } from "../lib/code.ts"
+import { plainCode } from "../lib/code.ts"
+import { manualSteps, type Prose } from "../lib/manual.ts"
 import { addCommand, packageManagers } from "../lib/registry.ts"
-import { componentHref, docsHref } from "../routes.ts"
+import type { Showcase } from "../lib/showcase.ts"
+import { docsHref } from "../routes.ts"
 import { CodeBlock } from "./CodeBlock.ts"
 
 const Method = Schema.Literals(["cli", "manual"])
@@ -16,20 +18,29 @@ export const InstallMessage = UiSchema.TaggedEnum({
 
 const methods = [["cli", "CLI"], ["manual", "Manual"]] as const
 
+const ShowcaseProp = Schema.declare((value: unknown): value is Showcase =>
+  typeof value === "object" && value !== null && "slug" in value && "source" in value
+)
+
+/** Prose from `src/lib/manual.ts` as markup. */
+export const ProseView = <M>(h: Html.H<M>, text: Prose) =>
+  text.map((part) =>
+    typeof part === "string"
+      ? part
+      : "code" in part
+      ? h.code.children(part.code)
+      : h.a.attr("href", part.href).children(part.text)
+  )
+
 /**
  * A Showcase's installation: a CLI tab with the `shadcn add` command for a
- * chosen package manager, and a Manual tab with the Component file to copy and
- * links to the Component files it builds on. Both are in the page from the
- * start, so a reader that runs no JavaScript gets them too.
+ * chosen package manager, and a Manual tab with the steps of `manualSteps`:
+ * the base, the Component files it builds on, and the file itself. Both are
+ * in the page from the start, so a reader that runs no JavaScript gets them too.
  */
 export const Install = Html.component({
   name: "Install",
-  props: Schema.Struct({
-    slug: Schema.String,
-    source: Code,
-    /** The Component files this one builds on, as `[slug, name]`. */
-    requires: Schema.Array(Schema.Tuple([Schema.String, Schema.String]))
-  }),
+  props: Schema.Struct({ showcase: ShowcaseProp }),
   model: Schema.Struct({ method: Method, manager: Manager }),
   message: InstallMessage
 }).make({
@@ -39,7 +50,7 @@ export const Install = Html.component({
     ClickedManagerTab: ($, { manager }) => $.evolve({ manager })
   },
   view: (h, model) => {
-    const { slug, source, requires } = h.props
+    const { showcase } = h.props
     return h.div.class("install").children(
       h.div.class("example-tabs").attrs({ role: "tablist", "aria-label": "Installation method" }).children(
         ...methods.map(([method, label]) =>
@@ -72,7 +83,7 @@ export const Install = Html.component({
             }).on("click", InstallMessage.ClickedManagerTab({ manager })).children(manager)
           )
         ),
-        CodeBlock(h, { key: `cli-${model.manager}`, props: { code: plainCode(addCommand(model.manager, slug)) } })
+        CodeBlock(h, { key: `cli-${model.manager}`, props: { code: plainCode(addCommand(model.manager, showcase.slug)) } })
       ),
       h.div.class("install-panel").attrs({
         id: "install-manual",
@@ -81,31 +92,18 @@ export const Install = Html.component({
         hidden: model.method === "manual" ? undefined : ""
       }).children(
         h.ol.class("steps").children(
-          h.li.children(
-            h.h3.children("Set up the project"),
-            h.p.children(
-              "Once per project: the packages, Tailwind CSS, the theme tokens and the ",
-              h.code.children("cn"),
-              " helper. Follow ",
-              h.a.attr("href", docsHref("installation")).children("Installation"),
-              "."
+          ...manualSteps(showcase).map((step) =>
+            h.li.children(
+              h.h3.children(step.title),
+              h.p.children(...ProseView(h, step.text)),
+              step.files && h.ul.class("list").children(
+                ...step.files.map((file) => h.li.children(h.code.children(file.path), ": ", ...ProseView(h, file.text)))
+              ),
+              step.source && CodeBlock(h, {
+                key: "source",
+                props: { code: showcase.source, title: `src/ui/${showcase.slug}.ts`, collapsible: true }
+              })
             )
-          ),
-          requires.length > 0 && h.li.children(
-            h.h3.children("Copy the Component files it builds on"),
-            h.p.children("This file imports them from ", h.code.children("#ui"), ":"),
-            h.ul.class("list").children(
-              ...requires.map(([other, name]) =>
-                h.li.children(h.a.attr("href", componentHref(other)).children(name), " ", h.code.children(`src/ui/${other}.ts`))
-              )
-            )
-          ),
-          h.li.children(
-            h.h3.children("Copy the component into your project"),
-            h.p.children(
-              "The kit owns behaviour, ARIA and data attributes. This file is the look, written with Tailwind classes, and it is yours to change."
-            ),
-            CodeBlock(h, { key: "source", props: { code: source, title: `src/ui/${slug}.ts`, collapsible: true } })
           )
         )
       )

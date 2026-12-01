@@ -86,6 +86,13 @@ describe("docs", () => {
     expect(html).toContain("you own")
   })
 
+  it("pins the CLI version wherever a page, a Markdown twin or llms.txt says shadcn add", () => {
+    const texts = [...site.pages.flatMap((page) => [page.html, page.markdown ?? ""]), site.llmsTxt, site.llmsFullTxt([])]
+    const mentions = texts.flatMap((text) => [...text.matchAll(/shadcn(@[\w.]*)? add/g)].map((match) => match[0]))
+    expect(mentions.length).toBeGreaterThan(50)
+    expect(mentions.filter((mention) => mention !== "shadcn@4.23.1 add")).toEqual([])
+  })
+
   it("installs Button with the CLI on the Installation page", () => {
     const html = page("installation")
     expect(html).toContain("components.json")

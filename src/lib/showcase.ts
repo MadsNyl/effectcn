@@ -59,7 +59,7 @@ export const loadShowcases = async (): Promise<void> => {
 }
 
 export const findShowcase = (slug: string): Showcase | undefined =>
-  showcases.find((entry) => entry.slug === slug)
+  showcases.find((showcase) => showcase.slug === slug)
 
-export const sourceUrl = (entry: Showcase): string =>
-  `https://github.com/Effect-TS/ui/blob/main/packages/ui-kit/src/${entry.name}.ts`
+export const sourceUrl = (showcase: Showcase): string =>
+  `https://github.com/Effect-TS/ui/blob/main/packages/ui-kit/src/${showcase.name}.ts`

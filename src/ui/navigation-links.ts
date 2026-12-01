@@ -77,7 +77,7 @@ export const NavigationLinksLink = <Msg>(
       .class(cn(
         "flex h-8 items-center gap-2 rounded-md px-3 font-medium whitespace-nowrap text-muted-foreground no-underline",
         "transition-colors duration-150 hover:bg-accent hover:text-accent-foreground",
-        "data-[active]:bg-accent data-[active]:text-accent-foreground",
+        "data-[active]:bg-brand-wash data-[active]:text-foreground",
         "aria-disabled:pointer-events-none aria-disabled:opacity-50",
         "group-data-[variant=segmented]/navigation-links:h-7 group-data-[variant=segmented]/navigation-links:rounded-sm",
         "group-data-[variant=segmented]/navigation-links:hover:bg-transparent",

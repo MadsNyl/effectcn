@@ -99,7 +99,7 @@ export const NavigationMenuLink = <Msg>(
 ) =>
   navigationMenu.link({
     element: h.a
-      .class(cn(itemClasses, "data-[active]:bg-accent data-[active]:text-accent-foreground", options.class))
+      .class(cn(itemClasses, "data-[active]:bg-brand-wash data-[active]:text-foreground", options.class))
       .attr("href", options.href),
     active: options.active,
     closeOnClick: true
@@ -139,7 +139,7 @@ export const NavigationMenuPositioner = <Msg>(
   options: ClassOption = {}
 ) =>
   navigationMenu.positioner(h.div.class(cn(
-    "z-50 transition-[left,top] duration-200 ease-out data-[instant]:duration-0",
+    "z-50 transition-[left,top] duration-150 ease-out data-[instant]:duration-0",
     options.class
   )))
 
@@ -148,7 +148,7 @@ export const NavigationMenuPopup = <Msg>(h: Html.H<Msg>, navigationMenu: Navigat
   navigationMenu.popup(h.div.class(cn(
     "relative origin-[var(--transform-origin)] rounded-lg border bg-popover text-foreground shadow-float",
     "h-[var(--popup-height,auto)] w-[var(--popup-width,auto)]",
-    "transition-[opacity,scale,width,height] duration-200 ease-out",
+    "transition-[opacity,scale,width,height] duration-150 ease-out",
     "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
     "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
     options.class
@@ -165,8 +165,8 @@ export const NavigationMenuViewport = <Msg>(
 ) =>
   navigationMenu.viewport(h.div.class(cn(
     "relative h-full overflow-hidden rounded-[inherit]",
-    "[&>[data-current]]:transition-[opacity,translate] [&>[data-current]]:duration-200",
-    "[&>[data-previous]]:transition-[opacity,translate] [&>[data-previous]]:duration-200",
+    "[&>[data-current]]:transition-[opacity,translate] [&>[data-current]]:duration-150",
+    "[&>[data-previous]]:transition-[opacity,translate] [&>[data-previous]]:duration-150",
     "[&>[data-current][data-starting-style]]:opacity-0 [&>[data-previous][data-ending-style]]:opacity-0",
     "data-[activation-direction=right]:[&>[data-current][data-starting-style]]:translate-x-8",
     "data-[activation-direction=left]:[&>[data-current][data-starting-style]]:-translate-x-8",

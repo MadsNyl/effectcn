@@ -14,6 +14,9 @@ import moreThemesCode from "../styles/themes.css?code"
 import tokensCode from "../styles/tokens.css?code"
 import { plainCode } from "../lib/code.ts"
 import { addCommand } from "../lib/registry.ts"
+import { baseStep, cnAnchor } from "../lib/manual.ts"
+import { ProseView } from "../components/Install.ts"
+import cnCode from "../lib/cn.ts?code"
 import componentsCode from "../../snippets/components.json?code"
 import packageCode from "../../snippets/package.json?code"
 import tailwindStartCode from "../../snippets/tailwind.css?code"
@@ -75,7 +78,7 @@ export const DocsPage = Html.component({
             "effectcn is a registry for the shadcn CLI. You set a project up once by following ",
             h.a.attr("href", docsHref("installation")).children("Installation"),
             ", then add a component with ",
-            h.code.children("shadcn add @effectcn/<name>"),
+            h.code.children(addCommand("pnpm", "<name>")),
             ". The CLI writes the component's file into ",
             h.code.children("src/ui/"),
             ", and from then on you own the code and change it as you like. Every ",
@@ -186,7 +189,23 @@ export const DocsPage = Html.component({
               h.h2.children("Mount it"),
               CodeBlock(h, { key: "main", props: { code: mainCode, title: "src/main.ts" } })
             )
-          )
+          ),
+          h.h2.id("without-the-cli").children("Without the CLI"),
+          h.p.children(
+            "Every component page has a Manual tab with the steps to copy its file by hand. Instead of ",
+            h.code.children("components.json"),
+            " and the first ",
+            h.code.children("add"),
+            ", a project set up by hand needs the base once."
+          ),
+          h.h3.children(baseStep.title),
+          h.p.children(...ProseView(h, baseStep.text)),
+          h.ul.class("list").children(
+            ...(baseStep.files ?? []).map((file) => h.li.children(h.code.children(file.path), ": ", ...ProseView(h, file.text)))
+          ),
+          h.h3.id(cnAnchor).children("The cn helper"),
+          h.p.children("Joins class names, and lets a later Tailwind class override an earlier one that conflicts with it."),
+          CodeBlock(h, { key: "cn", props: { code: cnCode, title: "src/lib/cn.ts" } })
         )
       case "theming":
         return h.article.class("page").children(
@@ -225,7 +244,7 @@ export const DocsPage = Html.component({
               )
             )
           ),
-          h.h2.children("Tokens"),
+          h.h2.id("tokens").children("Tokens"),
           h.p.children(
             "Most names will be familiar from other Tailwind component libraries. Three are ours: ",
             h.code.children("--brand"),
@@ -236,10 +255,10 @@ export const DocsPage = Html.component({
             " for a tint."
           ),
           CodeBlock(h, { key: "tokens", props: { code: tokensCode, title: "src/styles/tokens.css", collapsible: true } }),
-          h.h2.children("More themes"),
+          h.h2.id("more-themes").children("More themes"),
           h.p.children("An optional second file with twelve more: Neutral, Zinc, Stone, Gray, Slate, Red, Rose, Orange, Green, Blue, Yellow and Violet."),
           CodeBlock(h, { key: "themes", props: { code: moreThemesCode, title: "src/styles/themes.css", collapsible: true } }),
-          h.h2.children("Tailwind mapping"),
+          h.h2.id("tailwind-mapping").children("Tailwind mapping"),
           h.p.children("The stylesheet that imports Tailwind and turns each token into a colour utility, such as bg-brand or text-muted-foreground."),
           CodeBlock(h, { key: "tailwind", props: { code: tailwindCode, title: "src/styles/tailwind.css", collapsible: true } })
         )

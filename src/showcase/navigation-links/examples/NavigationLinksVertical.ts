@@ -41,7 +41,6 @@ export const NavigationLinksVertical = Html.component({
       props: { orientation: "vertical" },
       view: (navigationLinks) =>
         NavigationLinksRoot(h, navigationLinks, { label: "Documentation", orientation: "vertical", class: "w-56" }).children(
-          // One list, so ArrowDown and ArrowUp cross the section titles.
           NavigationLinksList(h, navigationLinks).children(
             sections.flatMap((section) => [
               NavigationLinksTitle(h, { key: section.title }).children(section.title),

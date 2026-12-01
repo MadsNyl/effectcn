@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import postcss, { type ChildNode, type Container } from "postcss"
-import { componentDependencies } from "../src/lib/registry.ts"
+import { basePackages, componentDependencies, itemName, origin, schemas } from "../src/lib/registry.ts"
 
 /**
  * The Registry: one shadcn registry item per Component file, plus `base`,
@@ -16,7 +16,7 @@ export interface RegistryFile {
 }
 
 export interface RegistryItem {
-  readonly $schema: "https://ui.shadcn.com/schema/registry-item.json"
+  readonly $schema: typeof schemas.item
   readonly name: string
   readonly type: "registry:lib" | "registry:ui"
   readonly description?: string
@@ -31,8 +31,6 @@ export interface RegistryItem {
 export interface CssBlock {
   readonly [key: string]: string | CssBlock
 }
-
-const schema = "https://ui.shadcn.com/schema/registry-item.json"
 
 const source = (root: string, path: string): Promise<string> => readFile(join(root, "src", path), "utf8")
 
@@ -109,11 +107,11 @@ const themeCss = async (root: string) => {
 export const baseItem = async (root: string): Promise<RegistryItem> => {
   const { files, theme, css } = await themeCss(root)
   return {
-    $schema: schema,
+    $schema: schemas.item,
     name: "base",
     type: "registry:lib",
     description: "The cn helper and the theme: tokens, every theme, and their mapping to Tailwind colours.",
-    dependencies: ["tailwind-merge"],
+    dependencies: [...basePackages],
     files: [{ path: "lib/cn.ts", type: "registry:lib", content: await source(root, "lib/cn.ts") }, ...files],
     cssVars: { theme },
     css
@@ -124,13 +122,13 @@ export const baseItem = async (root: string): Promise<RegistryItem> => {
 export const componentItem = async (root: string, slug: string): Promise<RegistryItem> => {
   const content = await source(root, `ui/${slug}.ts`)
   const { components, packages: dependencies } = componentDependencies(content)
-  const registryDependencies = components.map((name) => `@effectcn/${name}`)
+  const registryDependencies = components.map(itemName)
   return {
-    $schema: schema,
+    $schema: schemas.item,
     name: slug,
     type: "registry:ui",
     ...(dependencies.length > 0 ? { dependencies } : {}),
-    registryDependencies: ["@effectcn/base", ...registryDependencies],
+    registryDependencies: [itemName("base"), ...registryDependencies],
     files: [{ path: `ui/${slug}.ts`, type: "registry:ui", content }]
   }
 }
@@ -141,11 +139,8 @@ export const registryItems = async (root: string): Promise<ReadonlyArray<Registr
   return [await baseItem(root), ...await Promise.all(slugs.map((slug) => componentItem(root, slug)))]
 }
 
-/** The origin the site and its Registry are served from. */
-const homepage = "https://www.effectcn.com"
-
 export interface RegistryIndex {
-  readonly $schema: "https://ui.shadcn.com/schema/registry.json"
+  readonly $schema: typeof schemas.registry
   readonly name: "effectcn"
   readonly homepage: string
   readonly items: ReadonlyArray<Omit<RegistryItem, "$schema" | "files"> & { readonly files: ReadonlyArray<Omit<RegistryFile, "content">> }>
@@ -156,8 +151,8 @@ export interface RegistryIndex {
  * `content`; the CLI fetches each item from `/r/<name>.json` beside it.
  */
 export const registryIndex = (items: ReadonlyArray<RegistryItem>): RegistryIndex => ({
-  $schema: "https://ui.shadcn.com/schema/registry.json",
+  $schema: schemas.registry,
   name: "effectcn",
-  homepage,
+  homepage: origin,
   items: items.map(({ $schema: _, files, ...item }) => ({ ...item, files: files.map(({ content: _, ...file }) => file) }))
 })

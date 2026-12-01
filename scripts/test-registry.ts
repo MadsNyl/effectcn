@@ -8,7 +8,8 @@
  *    compiler options, the Tailwind plugin and stylesheet, the `imports`
  *    field, `snippets/components.json` with its `@effectcn` registry pointed
  *    at `dist/r` served on localhost, `addCommand("pnpm", "button")`, then the Counter
- *    and `main.ts`.
+ *    and `main.ts`. Every `add` is exactly the command the guide shows, run
+ *    in the environment as it is: the CLI asks nothing, so it needs no `-y`.
  * 2. Adds every other item in `/r/registry.json`, then all of them again with
  *    another `style` in `components.json`: the Registry has one look whatever
  *    the style, so the second run must change nothing.
@@ -25,7 +26,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { addCommand } from "../src/lib/registry.ts"
+import { addCommand, kitPackages, namespace, registryUrl } from "../src/lib/registry.ts"
 
 const repo = new URL("../", import.meta.url).pathname
 const dist = join(repo, "dist")
@@ -48,7 +49,7 @@ const readItem = (name: string): Item => JSON.parse(readFileSync(join(dist, "r",
 const run = (cwd: string, command: string, args: ReadonlyArray<string>): Promise<void> => {
   console.log(`$ ${command} ${args.join(" ")}`)
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd, env: { ...process.env, CI: "1" }, stdio: ["ignore", "inherit", "inherit"] })
+    const child = spawn(command, args, { cwd, stdio: ["ignore", "inherit", "inherit"] })
     child.on("error", reject)
     child.on("exit", (code) => code === 0 ? resolve() : reject(new Error(`${command} ${args.join(" ")} exited with ${code}`)))
   })
@@ -102,11 +103,11 @@ try {
 
   const componentsJson = (style: string): string =>
     snippet("components.json")
-      .replace("https://www.effectcn.com/r/{name}.json", `http://localhost:${port}/r/{name}.json`)
+      .replace(registryUrl, `http://localhost:${port}/r/{name}.json`)
       .replace(/"style": "[^"]+"/, `"style": "${style}"`)
   writeFileSync(join(app, "components.json"), componentsJson("base-nova"))
   if (!readFileSync(join(app, "components.json"), "utf8").includes(`localhost:${port}`)) {
-    throw new Error("test:registry: snippets/components.json no longer names https://www.effectcn.com/r/{name}.json")
+    throw new Error(`test:registry: snippets/components.json no longer names ${registryUrl}`)
   }
 
   await shell(app, addCommand("pnpm", "button"))
@@ -114,7 +115,7 @@ try {
   writeFileSync(join(app, "src/main.ts"), snippet("main.ts"))
 
   // Everything else, then all of it again under another style: the second run must change nothing.
-  const add = `${addCommand("pnpm", ...install)} -y`
+  const add = addCommand("pnpm", ...install)
   await shell(app, add)
   const tailwindCss = readFileSync(join(app, "src/styles/tailwind.css"), "utf8")
   writeFileSync(join(app, "components.json"), componentsJson("radix-lyra"))
@@ -126,7 +127,7 @@ try {
     if (installed.has(name)) return
     installed.add(name)
     const item = readItem(name)
-    for (const dependency of item.registryDependencies ?? []) visit(dependency.replace(/^@effectcn\//, ""))
+    for (const dependency of item.registryDependencies ?? []) visit(dependency.slice(`${namespace}/`.length))
     for (const file of item.files) {
       const target = file.target ?? join("src", file.path)
       const path = join(app, target)
@@ -143,7 +144,7 @@ try {
   check(css === tailwindCss, "installing again under another style leaves tailwind.css as it was")
 
   const installedPackage = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
-  for (const kit of ["effect", "@effect/ui", "@effect/ui-kit"]) {
+  for (const kit of kitPackages) {
     check(installedPackage.dependencies[kit] === ours.dependencies[kit], `${kit} is still ${ours.dependencies[kit]}`)
   }
   check(installedPackage.dependencies["tailwind-merge"] !== undefined, "tailwind-merge is installed")

@@ -29,7 +29,6 @@ export const NavigationLinksHeader = Html.component({
     ClickedLink: ($, { path }) => $.evolve({ path })
   },
   view: (h, model) => {
-    // Two lists under one parent each take a key, and each landmark its own label.
     const links = (key: string, label: string, pages: ReadonlyArray<{ readonly path: string; readonly label: string }>) =>
       NavigationLinks(h, {
         key,

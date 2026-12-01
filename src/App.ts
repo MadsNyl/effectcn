@@ -88,7 +88,7 @@ export const App = Html.component({
     const currentPath = AppRoute.printPath(route)
     const current = themes.find((theme) => theme.id === model.theme) ?? themes[0]
     const filter = model.filter.trim().toLowerCase()
-    const visible = showcases.filter((entry) => entry.name.toLowerCase().includes(filter))
+    const visible = showcases.filter((showcase) => showcase.name.toLowerCase().includes(filter))
     const navLink = (href: string, label: string) =>
       h.a.class("side-link").attrs({
         href,
@@ -180,7 +180,7 @@ export const App = Html.component({
                   .value(model.filter)
                   .on("input", ({ value }) => AppMessage.UpdatedFilter({ value }))
               ),
-              ...visible.map((entry) => navLink(componentHref(entry.slug), entry.name)),
+              ...visible.map((showcase) => navLink(componentHref(showcase.slug), showcase.name)),
               visible.length === 0 && h.p.class("side-empty").children("No components match.")
             )
           ),
